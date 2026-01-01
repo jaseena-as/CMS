@@ -1,0 +1,255 @@
+from rest_framework import serializers
+from django.contrib.auth import authenticate
+from django.utils import timezone
+from datetime import timedelta
+from .models import *
+
+
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['id','email','role','is_active']
+
+
+class RegisterSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True)
+
+    class Meta:
+        model = User
+        fields = ['email','password','role']
+
+    def create(self, validated_data):
+        password = validated_data.pop("password")
+
+        user = User.objects.create_user(
+            email=validated_data["email"],
+            password=password,
+            role=validated_data["role"]
+        )
+
+        return user 
+
+
+class UserOTPSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = UserOTP
+        fields = '__all__'
+
+    def validate(self, data):
+        otp_obj = UserOTP.objects.filter(
+            user=data['user'],
+            otp=data['otp'],
+            is_verified=False
+        ).first()
+        if not otp_obj:
+            raise serializers.ValidationError("Invalid OTP")
+        expiry_time = timezone.now() - timedelta(minutes=5)
+        if otp_obj.created_at< expiry_time:
+            raise serializers.ValidationError("OTP has expired")
+        return data
+
+
+class DepartmentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Department
+        fields = '__all__'
+        read_only_fields = ['is_active','slug']
+
+
+class DoctorProfileSerializer(serializers.ModelSerializer):
+    user_id = serializers.IntegerField(write_only=True)
+    user = UserSerializer(read_only=True)
+
+    class Meta:
+        model = DoctorProfile
+        fields = [
+            "id",
+            "user",
+            "user_id",
+            "department",
+            "dob",
+            "specialization",
+            "qualification",
+            "experience_years",
+            "phone",
+            "address",
+            "photo",
+            "is_available",
+            "slug",
+        ]
+        read_only_fields = ["slug"]
+
+    def create(self, validated_data):
+        user_id = validated_data.pop("user_id")
+
+        user = User.objects.get(id=user_id)
+
+        #  critical check
+        if DoctorProfile.objects.filter(user=user).exists():
+            raise serializers.ValidationError(
+                {"user": "Doctor profile already exists for this user"}
+            )
+
+        if user.role != "DOCTOR":
+            raise serializers.ValidationError(
+                {"user": "User is not a doctor"}
+            )
+
+        return DoctorProfile.objects.create(user=user, **validated_data)
+
+
+
+class PatientProfileSerializer(serializers.ModelSerializer):
+    user = UserSerializer(read_only=True)
+
+    class Meta:
+        model = PatientProfile
+        fields = '__all__'
+
+
+class ReceptionistProfileSerializer(serializers.ModelSerializer):
+    user = UserSerializer(read_only=True)
+
+    class Meta:
+        model = ReceptionistProfile
+        fields = '__all__'
+
+
+class DoctorAvailabilitySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = DoctorAvailability
+        fields = '__all__'
+
+    def validate(self, data):
+        if data['start_time'] >= data['end_time']:
+            raise serializers.ValidationError("Start time must be before end time")
+        return data
+
+
+class AppointmentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Appointment
+        fields = "__all__"
+
+    def validate(self, data):
+        doctor = data['doctor']
+        date = data['appointment_date']
+        time = data['appointment_time']
+        day = date.strftime('%a').upper()[:3]
+
+        available = DoctorAvailability.objects.filter(
+            doctor=doctor,
+            day=day,
+            start_time__lte=time,
+            end_time__gt=time,
+            is_active=True
+        ).exists()
+
+        if not available:
+            raise serializers.ValidationError("Doctor not available for selected slot")
+
+        if Appointment.objects.filter(
+            doctor=doctor,
+            appointment_date=date,
+            appointment_time=time
+        ).exists():
+            raise serializers.ValidationError("This slot is already booked")
+
+        return data
+
+
+class ConsultationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Consultation
+        fields = '__all__'
+        read_only_fields = ['appointment']
+        
+class MedicineVariantSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = MedicineVariant
+        fields = '__all__'
+
+
+class MedicineSerializer(serializers.ModelSerializer):
+    variants = MedicineVariantSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Medicine
+        fields = '__all__'
+
+    # def create(self, validated_data):
+    #     variants_data = validated_data.pop('variants', [])
+
+    #     medicine = Medicine.objects.create(**validated_data)
+
+    #     for variant in variants_data:
+    #         variant.pop('medicine', None)   # 👈 THIS IS THE KEY LINE
+    #         MedicineVariant.objects.create(
+    #             medicine=medicine,
+    #             **variant
+    #         )
+
+    #     return medicine
+    
+    
+
+class MedicalTestSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = MedicalTest
+        fields = '__all__'
+        read_only_fields = ['is_active']
+
+
+class PrescriptionItemSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PrescriptionItem
+        exclude = ('prescription',)
+
+    def validate(self, data):
+        if not data.get('medicine_variant') and not data.get('medical_test'):
+            raise serializers.ValidationError(
+                "Either medicine_variant or medical_test is required"
+            )
+        return data
+
+class PrescriptionSerializer(serializers.ModelSerializer):
+    items = PrescriptionItemSerializer(many=True)
+
+    class Meta:
+        model = Prescription
+        exclude = ('consultation',)
+
+    def create(self, validated_data):
+        items_data = validated_data.pop('items')
+
+        prescription = Prescription.objects.create(**validated_data)
+
+        for item in items_data:
+            PrescriptionItem.objects.create(
+                prescription=prescription,
+                **item
+            )
+
+        return prescription
+
+    def update(self, instance, validated_data):
+        items_data = validated_data.pop('items', None)
+
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+        instance.save()
+
+        if items_data is not None:
+            instance.items.all().delete()
+            for item in items_data:
+                PrescriptionItem.objects.create(
+                    prescription=instance,
+                    **item
+                )
+
+        return instance
+    
+class BillingSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Billing
+        fields = ['consultation_fee',]
