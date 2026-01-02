@@ -1272,6 +1272,25 @@ class PrescriptionAPIView(APIView):
 class BillingAPIView(APIView):
     permission_classes = [IsReceptionistOnly]
 
+    def get(self, request, consultation_id):
+        billing = get_object_or_404(
+            Billing,
+            consultation__id=consultation_id,
+            is_active=True
+        )
+
+        return Response({
+            "success": True,
+            "data": {
+                "consultation_fee": billing.consultation_fee,
+                "medicine_charges": billing.medicine_charges,
+                "test_charges": billing.test_charges,
+                "total_amount": billing.total_amount,
+                "status": billing.status
+            }
+        }, status=status.HTTP_200_OK)
+
+
     def post(self, request, consultation_id):
         try:
             consultation = get_object_or_404(
@@ -1330,4 +1349,49 @@ class BillingAPIView(APIView):
         except Exception as e:
             return error_response(errors=str(e))
 
+    def put(self, request, consultation_id):
+        billing = get_object_or_404(
+            Billing,
+            consultation__id=consultation_id,
+            is_active=True
+        )
+
+        status_value = request.data.get("status")
+
+        if status_value not in ["PAID", "PENDING"]:
+            return Response({
+                "success": False,
+                "message": "Invalid status"
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        billing.status = status_value
+        billing.save()
+
+        return Response({
+            "success": True,
+            "message": "Billing updated",
+            "data": {
+                "status": billing.status,
+                "total_amount": billing.total_amount
+            }
+        }, status=status.HTTP_200_OK)
+
+
+    def delete(self, request, consultation_id):
+        try:
+            billing = get_object_or_404(
+                Billing,
+                consultation__id=consultation_id,
+                is_active=True
+            )
+
+            billing.is_active = False
+            billing.save()
+
+            return Response({
+                "success": True,
+                "message": "Billing deleted successfully"
+            }, status=status.HTTP_204_NO_CONTENT)
         
+        except Exception as e:
+            return error_response(errors=str(e))

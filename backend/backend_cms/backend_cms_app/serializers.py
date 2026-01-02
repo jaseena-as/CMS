@@ -57,7 +57,7 @@ class DepartmentSerializer(serializers.ModelSerializer):
 
 
 class DoctorProfileSerializer(serializers.ModelSerializer):
-    user_id = serializers.IntegerField(write_only=True)
+    # user_id = serializers.IntegerField(write_only=True)
     user = UserSerializer(read_only=True)
 
     class Meta:
@@ -79,23 +79,23 @@ class DoctorProfileSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["slug"]
 
-    def create(self, validated_data):
-        user_id = validated_data.pop("user_id")
+    # def create(self, validated_data):
+    #     user_id = validated_data.pop("user_id")
 
-        user = User.objects.get(id=user_id)
+    #     user = User.objects.get(id=user_id)
 
-        #  critical check
-        if DoctorProfile.objects.filter(user=user).exists():
-            raise serializers.ValidationError(
-                {"user": "Doctor profile already exists for this user"}
-            )
+    #     #  critical check
+    #     if DoctorProfile.objects.filter(user=user).exists():
+    #         raise serializers.ValidationError(
+    #             {"user": "Doctor profile already exists for this user"}
+    #         )
 
-        if user.role != "DOCTOR":
-            raise serializers.ValidationError(
-                {"user": "User is not a doctor"}
-            )
+    #     if user.role != "DOCTOR":
+    #         raise serializers.ValidationError(
+    #             {"user": "User is not a doctor"}
+    #         )
 
-        return DoctorProfile.objects.create(user=user, **validated_data)
+    #     return DoctorProfile.objects.create(user=user, **validated_data)
 
 
 
