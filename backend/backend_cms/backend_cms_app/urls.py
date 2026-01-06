@@ -9,7 +9,7 @@ from rest_framework_simplejwt.views import (
 urlpatterns = [
     path('auth/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('auth/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
-     
+
     path("register/", RegisterView.as_view()),
     path("login/", LoginView.as_view()),
 
@@ -50,12 +50,10 @@ urlpatterns = [
 
     path("consultation/", ConsultationAPIView.as_view()),
     path("consultation/<int:appointment_id>/", ConsultationAPIView.as_view()),
-    path('consultation/<int:consultation_id>/prescription/',PrescriptionAPIView.as_view()),
-    
+    path(
+        "consultation/<int:consultation_id>/prescription/",
+        PrescriptionAPIView.as_view()
+    ),
+
     path("billing/<int:consultation_id>/", BillingAPIView.as_view()),
-
-    
-
 ]
-
-

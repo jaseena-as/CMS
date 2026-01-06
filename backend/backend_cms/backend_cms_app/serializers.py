@@ -30,23 +30,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         return user 
 
 
-class UserOTPSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = UserOTP
-        fields = '__all__'
 
-    def validate(self, data):
-        otp_obj = UserOTP.objects.filter(
-            user=data['user'],
-            otp=data['otp'],
-            is_verified=False
-        ).first()
-        if not otp_obj:
-            raise serializers.ValidationError("Invalid OTP")
-        expiry_time = timezone.now() - timedelta(minutes=5)
-        if otp_obj.created_at< expiry_time:
-            raise serializers.ValidationError("OTP has expired")
-        return data
 
 
 class DepartmentSerializer(serializers.ModelSerializer):

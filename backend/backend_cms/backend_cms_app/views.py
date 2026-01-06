@@ -144,8 +144,11 @@ class SendOTPView(APIView):
 
             otp = random.randint(100000, 999999)
 
+            UserOTP.objects.filter(user=user).delete()
             UserOTP.objects.create(user=user, otp=otp)
 
+
+            
             send_mail(
                 subject="Your OTP for password reset",
                 message=f"Your OTP is: {otp}",
@@ -174,43 +177,70 @@ class VerifyOTPView(APIView):
 
     def post(self, request):
         try:
-            serializer = UserOTPSerializer(data=request.data)
+            email = request.data.get("email")
+            otp = request.data.get("otp")
 
-            if not serializer.is_valid():
-                return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            if not email or not otp:
+                return Response(
+                    {"message": "Email and OTP are required"},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            user = User.objects.filter(email=email).first()
+            if not user:
+                return Response({"message": "User not found"}, status=404)
 
             otp_obj = UserOTP.objects.filter(
-                user=serializer.validated_data["user"],
-                otp=serializer.validated_data["otp"]
+                user=user,
+                otp=int(otp),
+                is_verified=False
             ).first()
 
             if not otp_obj:
                 return Response({"message": "Invalid OTP"}, status=400)
 
+            # expiry check
+            expiry_time = timezone.now() - timedelta(minutes=5)
+            if otp_obj.created_at < expiry_time:
+                return Response({"message": "OTP expired"}, status=400)
+
             otp_obj.is_verified = True
             otp_obj.save()
 
-            return Response({"message": "OTP verified successfully"})
+            return Response({
+                "success": True,
+                "message": "OTP verified successfully"
+            })
 
         except Exception as e:
             return Response({
                 "success": False,
                 "message": "Error during verification",
-                "errors": str(e),      
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-        
-
+                "errors": str(e),
+            }, status=500)
 
 class ResetPasswordView(APIView):
     permission_classes = []
 
     def post(self, request):
         try:
+            email = request.data.get("email")
             otp = request.data.get("otp")
             new_password = request.data.get("password")
 
+            # if not email or not otp or not new_password:
+            #     return Response(
+            #         {"message": "Email, OTP and password are required"},
+            #         status=status.HTTP_400_BAD_REQUEST
+            #     )
+
+            user = User.objects.filter(email=email).first()
+            if not user:
+                return Response({"message": "User not found"}, status=404)
+
             otp_obj = UserOTP.objects.filter(
-                otp=otp,
+                user=user,
+                otp=int(otp),
                 is_verified=True
             ).first()
 
@@ -220,24 +250,23 @@ class ResetPasswordView(APIView):
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
-            user = otp_obj.user
             user.set_password(new_password)
             user.save()
 
-            otp_obj.delete()
+            otp_obj.delete()  # important
 
             return Response({
                 "success": True,
                 "message": "Password reset successful"
-                })
-        
+            })
+
         except Exception as e:
             return Response({
                 "success": False,
-                "message": "Error reseting the password",
-                "errors": str(e),      
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-        
+                "message": "Error resetting the password",
+                "errors": str(e),
+            }, status=500)
+
 
 class ProfileView(APIView):
     permission_classes = [IsAuthenticated]
@@ -602,73 +631,10 @@ class MedicalTestAPIView(APIView):
             return error_response(errors=str(e))
 
 
-class MedicalTestAPIView(APIView):
-    authentication_classes = [JWTAuthentication]
-    permission_classes = [IsAdminOrReceptionist]
-
-    def post(self, request):
-        try:
-            test = request.data
-            serializer = MedicalTestSerializer(data = test)
-            if serializer.is_valid():
-                serializer.save()
-                return Response({
-                    "success": True,
-                    "message": "Medical Test created successfully",
-                    "data": serializer.data
-                },status=status.HTTP_200_OK)
-            return Response(serializer.errors)
-
-        except Exception as e:
-            return error_response(errors=str(e))
-
-    def get(self, request):
-        try:
-            
-            test = MedicalTest.objects.filter(is_active=True)
-            return paginate_queryset(request, test, MedicalTestSerializer)
-            
-            
-        except Exception as e:
-            return error_response(errors=str(e))
-        
-    def put(self, request, id):
-        try:
-            test = MedicalTest.objects.get(id=id)
-            test_data = request.data
-            serializer = MedicalTestSerializer(test, data=test_data, partial=True)
-            if serializer.is_valid():
-                serializer.save()
-                return Response({
-                "success": True,
-                "message": "Medical test updated successfully",
-                "data" : serializer.data
-            },status=status.HTTP_200_OK)
-                
-            return Response(serializer.errors)
-        
-        except Exception as e:
-            return error_response(errors=str(e))
-            
-        
-    def delete(self, request, id):
-        try:
-            test = MedicalTest.objects.get(id=id)
-            test.is_active = False
-            test.save()
-            return Response({
-                "success": True,
-                "message": "Medical Test deleted successfully",
-            },status=status.HTTP_200_OK)
-        
-        except Exception as e:
-            return error_response(errors=str(e))
-
-
 class MedicineAPIView(APIView):
     permission_classes = [IsAdminOrReceptionist]
 
-    # 🔹 GET (list OR detail)
+    #  GET (list OR detail)
     def get(self, request, id=None):
 
         try:
@@ -680,6 +646,7 @@ class MedicineAPIView(APIView):
                 serializer = MedicineSerializer(medicine)
                 return Response({
                 "success": True,
+                "message": "Medicines fetched successfully",
                 "data": serializer.data
             }, status=status.HTTP_200_OK)
             else:
@@ -692,7 +659,7 @@ class MedicineAPIView(APIView):
         except Exception as e:
             return error_response(errors=str(e))
 
-    # 🔹 POST (create medicine + variants)  ✅ already working
+    # POST (create medicine + variants)  already working
     def post(self, request):
         try:
             data = request.data
@@ -735,7 +702,7 @@ class MedicineAPIView(APIView):
         try:
             medicine = get_object_or_404(Medicine, id=id)
 
-            # 🔹 Update medicine fields
+            #  Update medicine fields
             medicine.name = request.data.get("name", medicine.name)
             medicine.description = request.data.get("description", medicine.description)
             medicine.is_active = request.data.get("is_active", medicine.is_active)
@@ -749,7 +716,7 @@ class MedicineAPIView(APIView):
                 variant_id = variant_data.get("id")
 
                 if variant_id:
-                    # 🔹 Update existing variant
+                    #  Update existing variant
                     variant = get_object_or_404(
                         MedicineVariant,
                         id=variant_id,
@@ -766,7 +733,7 @@ class MedicineAPIView(APIView):
                     existing_variant_ids.append(variant.id)
 
                 else:
-                    # 🔹 Create new variant
+                    #  Create new variant
                     new_variant = MedicineVariant.objects.create(
                         medicine=medicine,
                         dosage=variant_data["dosage"],
@@ -775,10 +742,10 @@ class MedicineAPIView(APIView):
                     )
                     existing_variant_ids.append(new_variant.id)
 
-            # 🔹 OPTIONAL: Remove variants not sent in request
-            MedicineVariant.objects.filter(
-                medicine=medicine
-            ).exclude(id__in=existing_variant_ids).delete()
+            #  OPTIONAL: Remove variants not sent in request
+            # MedicineVariant.objects.filter(
+            #     medicine=medicine
+            # ).exclude(id__in=existing_variant_ids).delete()
 
             medicine.refresh_from_db()
             serializer = MedicineSerializer(medicine)
@@ -812,61 +779,6 @@ class MedicineAPIView(APIView):
 
 
         
-
-class PrescriptionAPIView(APIView):
-    permission_classes = [IsDoctorOnly]
-
-    def get(self, request, id=None):
-        try:
-            qs = Prescription.objects.prefetch_related('items')
-
-            if id:
-                prescription = get_object_or_404(qs, id=id)
-                serializer = PrescriptionSerializer(prescription)
-            else:
-                serializer = PrescriptionSerializer(qs, many=True)
-
-            return Response({"success": True, "data": serializer.data})
-
-        except Exception as e:
-            return error_response(errors=str(e))
-
-    def post(self, request):
-        try:
-            serializer = PrescriptionSerializer(data=request.data)
-            if serializer.is_valid():
-                serializer.save()
-                return Response(
-                    {"success": True, "data": serializer.data},
-                    status=status.HTTP_201_CREATED
-                )
-            return Response(serializer.errors, status=400)
-
-        except Exception as e:
-            return error_response(errors=str(e))
-
-    def put(self, request, id):
-        try:
-            prescription = get_object_or_404(Prescription, id=id)
-            serializer = PrescriptionSerializer(
-                prescription, data=request.data
-            )
-            if serializer.is_valid():
-                serializer.save()
-                return Response({"success": True, "data": serializer.data})
-            return Response(serializer.errors, status=400)
-
-        except Exception as e:
-            return error_response(errors=str(e))
-
-    def delete(self, request, id):
-        try:
-            prescription = get_object_or_404(Prescription, id=id)
-            prescription.delete()
-            return Response(status=status.HTTP_204_NO_CONTENT)
-
-        except Exception as e:
-            return error_response(errors=str(e))
 
 
 class DoctorAvailabilityAPIView(APIView):
