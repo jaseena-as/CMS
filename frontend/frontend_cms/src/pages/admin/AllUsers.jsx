@@ -1,9 +1,94 @@
-import React from 'react'
+import { useEffect, useState } from "react";
+import { useAuth } from "../../context/AuthContext";
+import { getAllUsers } from "../../services/adminService";
+import { User } from "lucide-react";
+
+const roleColors = {
+  ADMIN: "bg-purple-100 text-purple-700",
+  DOCTOR: "bg-blue-100 text-blue-700",
+  RECEPTIONIST: "bg-green-100 text-green-700",
+  PATIENT: "bg-yellow-100 text-yellow-700",
+};
 
 const AllUsers = () => {
-  return (
-    <div>AllUsers</div>
-  )
-}
+  const { auth } = useAuth(); // only to ensure auth exists
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-export default AllUsers
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        const res = await getAllUsers();
+        setUsers(res.data);
+      } catch (err) {
+        console.error(err);
+        setError("Failed to fetch users");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (auth?.access) fetchUsers();
+  }, [auth]);
+
+  if (loading) {
+    return <p className="text-center text-gray-500 mt-10">Loading users...</p>;
+  }
+
+  if (error) {
+    return <p className="text-center text-red-500 mt-10">{error}</p>;
+  }
+
+  return (
+    <div>
+      <h1 className="text-2xl font-semibold mb-6">All Users</h1>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {users.map((user) => (
+          <div
+            key={user.id}
+            className="bg-white border rounded-xl p-5 shadow-sm hover:shadow-md transition"
+          >
+            <div className="flex items-center gap-4 mb-4">
+              <div className="p-3 bg-gray-100 rounded-full">
+                <User className="text-gray-600" />
+              </div>
+
+              <div>
+                <h2 className="font-semibold text-gray-800">
+                  {user.email}
+                </h2>
+                <p className="text-sm text-gray-500">
+                  User ID: {user.id}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex justify-between items-center">
+              <span
+                className={`text-xs px-3 py-1 rounded-full font-semibold ${
+                  roleColors[user.role]
+                }`}
+              >
+                {user.role}
+              </span>
+
+              <span
+                className={`text-sm font-medium ${
+                  user.is_active
+                    ? "text-green-600"
+                    : "text-red-600"
+                }`}
+              >
+                {user.is_active ? "Active" : "Inactive"}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default AllUsers;

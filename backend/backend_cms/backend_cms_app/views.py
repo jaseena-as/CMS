@@ -341,9 +341,9 @@ class DepartmentAPIView(APIView):
         except Exception as e:
             return error_response(errors=str(e))
         
-    def put(self, request, slug):
+    def put(self, request, id):
         try:
-            department = Department.objects.get(slug=slug)
+            department = Department.objects.get(id=id)
             department_data = request.data
             serializer = DepartmentSerializer(department, data=department_data, partial=True)
             if serializer.is_valid():
@@ -360,9 +360,9 @@ class DepartmentAPIView(APIView):
             return error_response(errors=str(e))
             
         
-    def delete(self, request, slug):
+    def delete(self, request, id):
         try:
-            department = Department.objects.get(slug=slug)
+            department = Department.objects.get(id=id)
             department.is_active = False
             department.save()
             return Response({

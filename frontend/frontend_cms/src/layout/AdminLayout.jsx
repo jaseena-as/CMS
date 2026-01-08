@@ -98,6 +98,7 @@ import {
   FiUserPlus,
   FiPackage,
   FiActivity,
+  FiLayers,
 } from "react-icons/fi";
 import { useAuth } from "../context/AuthContext";
 import {useLocation} from "react-router-dom"
@@ -138,6 +139,8 @@ const AdminLayout = () => {
           <SidebarLink to="/admin/doctors" icon={<FiUsers />} label="Doctors" collapsed={collapsed} />
           <SidebarLink to="/admin/receptionists" icon={<FiUsers />} label="Receptionists" collapsed={collapsed} />
           <SidebarLink to="/admin/patients" icon={<FiUsers />} label="Patients" collapsed={collapsed} />
+
+          <SidebarLink to="/admin/departments" icon={<FiLayers />} label="Departments" collapsed={collapsed} />
 
           <SidebarLink to="/admin/appointments" icon={<FiCalendar />} label="Appointments" collapsed={collapsed} />
           <SidebarLink to="/admin/billing" icon={<FiDollarSign />} label="Billing" collapsed={collapsed} />

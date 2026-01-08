@@ -20,7 +20,7 @@ urlpatterns = [
     path("profile/", ProfileView.as_view()),
 
     path("department/", DepartmentAPIView.as_view()),
-    path("department/<slug:slug>/", DepartmentAPIView.as_view()),
+    path("department/<int:id>/", DepartmentAPIView.as_view()),
 
     path("doctorprofile/", DoctorProfileAPIView.as_view()),
     path("doctorprofile/<int:id>/", DoctorProfileAPIView.as_view()),

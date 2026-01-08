@@ -74,6 +74,7 @@ class Department(TimeStampModel):
 
 class DoctorProfile(TimeStampModel):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='doctor_profile')
+    name = models.CharField(max_length=150, blank=True, null=True)
     department = models.ForeignKey(Department, on_delete=models.SET_NULL, null=True)
     dob = models.DateField(null=True, blank=True)
     specialization = models.CharField(max_length=100)
@@ -97,6 +98,7 @@ class DoctorProfile(TimeStampModel):
 
 class PatientProfile(TimeStampModel):
     user = models.OneToOneField(User, on_delete=models.SET_NULL, null=True, related_name='patient_profile')
+    name = models.CharField(max_length=150, blank=True, null=True)
     dob = models.DateField(null=True, blank=True)
     age = models.PositiveIntegerField(null=True, blank=True)
     gender = models.CharField(max_length=10, choices=(('Male','Male'),('Female','Female'),('Other','Other')))
@@ -128,6 +130,7 @@ class PatientProfile(TimeStampModel):
 
 class ReceptionistProfile(TimeStampModel):
     user = models.OneToOneField(User, on_delete=models.SET_NULL, null=True, related_name='receptionist_profile')
+    name = models.CharField(max_length=150, blank=True, null=True)
     dob = models.DateField(null=True, blank=True)
     phone = models.CharField(max_length=15)
     address = models.TextField(blank=True)

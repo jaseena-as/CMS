@@ -1,30 +1,37 @@
 import api from "./api"; // <-- THIS is your axios instance
 
 /* ================= REGISTER USER ================= */
-export const registerUser = async (data, token) => {
-  return api.post("/register/", data, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
+export const registerUser = async (data) => {
+  return api.post("/register/", data);
 };
 
 /* ================= USERS ================= */
-export const getAllUsers = () => {
-  return api.get("/allusers/");
+export const getAllUsers = async (token) => {
+  const response = await api.get("/allusers/");
+  return response.data;
 };
 
-/* ================= PROFILES ================= */
-export const getDoctors = () => {
-  return api.get("/doctorprofile/");
+export const getDoctorProfiles = async () => {
+  const response = await api.get("/doctorprofile/");
+  return response.data;
 };
 
-export const getPatients = () => {
-  return api.get("/patientprofile/");
+// doctor profile by id
+export const getDoctorProfile = async (id) => {
+  const response = await api.get(`/doctorprofile/${id}/`);
+  return response.data;
 };
 
-export const getReceptionists = () => {
-  return api.get("/receptionistprofile/");
+// update doctor profile
+export const updateDoctorProfile = async (id, data) => {
+  const response = await api.put(`/doctorprofile/${id}/`, data);
+  return response.data;
+};
+
+// delete doctor
+export const deleteDoctorProfile = async (id) => {
+  const response = await api.delete(`/doctorprofile/${id}/`);
+  return response.data;
 };
 
 /* ================= APPOINTMENTS ================= */

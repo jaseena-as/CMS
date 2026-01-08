@@ -49,6 +49,7 @@ class DoctorProfileSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "user",
+            "name",
             "user_id",
             "department",
             "dob",
