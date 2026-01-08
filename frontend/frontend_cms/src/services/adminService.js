@@ -44,3 +44,46 @@ export const getAppointments = () => {
 export const getBilling = (consultationId) => {
   return api.get(`/billing/${consultationId}/`);
 };
+
+
+// ================= PATIENT APIS =================
+
+export const getPatients = async () => {
+  const res = await api.get("/patientprofile/");
+  return res.data.data; // assuming { success, data }
+};
+
+export const getPatientProfile = async (id) => {
+  const res = await api.get(`/patientprofile/${id}/`);
+  return res.data;
+};
+
+export const updatePatientProfile = async (id, data) => {
+  return api.put(`/patientprofile/${id}/`, data, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+};
+
+export const deletePatientProfile = async (id) => {
+  return api.delete(`/patientprofile/${id}/`);
+};
+
+// ================= RECEPTIONIST =================
+
+export const getAllReceptionists = async () => {
+  return await api.get("/receptionistprofile/");
+};
+
+export const getReceptionistProfile = async (id) => {
+  return await api.get(`/receptionistprofile/${id}/`);
+};
+
+export const updateReceptionistProfile = async (id, data) => {
+  return await api.put(`/receptionistprofile/${id}/`, data);
+};
+
+export const deleteReceptionistProfile = async (id) => {
+  return await api.delete(`/receptionistprofile/${id}/`);
+};

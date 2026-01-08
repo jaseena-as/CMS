@@ -16,6 +16,8 @@ import MedicalTests from "../pages/admin/MedicalTests";
 import Register from "../pages/Register";
 import DoctorDetails from "../pages/admin/DoctorDetails";
 import Departments from "../pages/admin/Departments";
+import PatientDetails from "../pages/admin/PatientDetails";
+import ReceptionistsDetails from "../pages/admin/ReceptionistsDetails";
 
 import DoctorLayout from "../layout/DoctorLayout";
 import DoctorDashboard from "../pages/DoctorDashboard";
@@ -46,7 +48,9 @@ const router = createBrowserRouter([
           { path: "doctors", element: <Doctors /> },
           { path: "doctors/:id", element: <DoctorDetails />,},
           { path: "receptionists", element: <Receptionists /> },
+          { path: "receptionists/:id", element: <ReceptionistsDetails /> },
           { path: "patients", element: <Patients /> },
+          { path: "patients/:id", element: <PatientDetails /> },
           { path: "appointments", element: <Appointments /> },
           { path: "billing", element: <Billing /> },
           { path: "medicines", element: <Medicines /> },
@@ -71,7 +75,7 @@ const router = createBrowserRouter([
           { path: "dashboard", element: <DoctorDashboard /> },
           { path: "profile", element: <DoctorProfile /> },
           { path: "consultations", element: <Consultations /> },
-          { path: "appointments", element: <AppointmentsDoctor /> },
+          { path: "appointments", element: <Appointments /> },
         ]
       },
 
@@ -80,7 +84,7 @@ const router = createBrowserRouter([
           { path: "dashboard", element: <DoctorDashboard /> },
           { path: "profile", element: <DoctorProfile /> },
           { path: "consultations", element: <Consultations /> },
-          { path: "appointments", element: <AppointmentsDoctor /> },
+          { path: "appointments", element: <Appointments /> },
         ]
       },
 
