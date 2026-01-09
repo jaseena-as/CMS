@@ -859,7 +859,7 @@ class DoctorAvailabilityAPIView(APIView):
 
 
 class AppointmentAPIView(APIView):
-    permission_classes = [IsReceptionistOnly]
+    permission_classes = [IsAdminOrReceptionist]
 
     def get(self, request, id=None):
         try:
@@ -1051,7 +1051,7 @@ class ConsultationAPIView(APIView):
 
 
 class PrescriptionAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsDoctorOnly]
 
     # 🔹 GET prescription for a consultation
     def get(self, request, consultation_id):
@@ -1182,7 +1182,7 @@ class PrescriptionAPIView(APIView):
 
 
 class BillingAPIView(APIView):
-    permission_classes = [IsReceptionistOnly]
+    permission_classes = [IsAdminOrReceptionist]
 
     def get(self, request, consultation_id):
         billing = get_object_or_404(
@@ -1307,3 +1307,48 @@ class BillingAPIView(APIView):
         
         except Exception as e:
             return error_response(errors=str(e))
+
+
+class BillingFetchAPIView(APIView):
+    permission_classes = [IsAdminOrReceptionist]
+
+    def get(self, request, id=None):
+        try:
+            if id:
+                billing = get_object_or_404(
+                    Billing.objects.select_related("patient", "doctor"),
+                    id=id,
+                    is_active=True
+                )
+                serializer = BillingSerializer(billing)
+            else:
+                billings = Billing.objects.select_related(
+                    "patient", "doctor"
+                ).filter(is_active=True)
+                serializer = BillingSerializer(billings, many=True)
+
+            return Response({
+                "success": True,
+                "data": serializer.data
+            }, status=status.HTTP_200_OK)
+
+        except Exception as e:
+            return error_response(errors=str(e))
+
+
+class AdminDashboardStatsAPIView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        return Response({
+            "success": True,
+            "data": {
+                "users": User.objects.count(),
+                "patients": PatientProfile.objects.filter(is_active=True).count(),
+                "appointments": Appointment.objects.filter(is_active=True).count(),
+                "pending_bills": Billing.objects.filter(
+                    status="PENDING",
+                    is_active=True
+                ).count()
+            }
+        })

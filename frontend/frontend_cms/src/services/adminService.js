@@ -87,3 +87,65 @@ export const updateReceptionistProfile = async (id, data) => {
 export const deleteReceptionistProfile = async (id) => {
   return await api.delete(`/receptionistprofile/${id}/`);
 };
+
+
+
+export const getMedicines = async () => {
+  const res = await api.get("/medicine/");
+  return res.data;
+};
+
+export const getMedicine = async (id) => {
+  const res = await api.get(`/medicine/${id}/`);
+  return res.data;
+};
+
+export const createMedicine = async (data) => {
+  const res = await api.post("/medicine/", data);
+  return res.data;
+};
+
+export const updateMedicine = async (id, data) => {
+  const res = await api.put(`/medicine/${id}/`, data);
+  return res.data;
+};
+
+export const deleteMedicine = async (id) => {
+  const res = await api.delete(`/medicine/${id}/`);
+  return res.data;
+};
+
+
+
+/* ================= APPOINTMENTS ================= */
+
+// ADMIN – get all appointments
+export const getAllAppointments = async () => {
+  const res = await api.get("/appointment/");
+  return res.data.data;
+};
+
+// ADMIN – get single appointment (optional)
+export const getAppointmentById = async (id) => {
+  const res = await api.get(`/appointment/${id}/`);
+  return res.data.data;
+};
+
+
+/* ================= BILLING ================= */
+
+// ADMIN – get billing by consultation id
+export const getBillingByConsultationId = async (consultationId) => {
+  const res = await api.get(`/billing/${consultationId}/`);
+  return res.data.data;
+};
+
+export const getAllBillings = async () => {
+  const res = await api.get("/billing/");
+  return res.data.data;
+};
+
+export const getDashboardStats = async () => {
+  const res = await api.get("/admin/dashboard-stats/");
+  return res.data.data;
+};

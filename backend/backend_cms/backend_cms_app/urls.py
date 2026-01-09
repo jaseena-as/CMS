@@ -53,4 +53,7 @@ urlpatterns = [
     path("consultation/<int:consultation_id>/prescription/", PrescriptionAPIView.as_view()),
 
     path("billing/<int:consultation_id>/", BillingAPIView.as_view()),
+    path("billing/", BillingFetchAPIView.as_view()),
+
+    path("admin/dashboard-stats/", AdminDashboardStatsAPIView.as_view()),
 ]

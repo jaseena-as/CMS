@@ -1,4 +1,26 @@
+import { useEffect, useState } from "react";
+import { getDashboardStats } from "../services/adminService";
+
 const AdminDashboard = () => {
+  const [stats, setStats] = useState(null);
+
+  useEffect(() => {
+    fetchStats();
+  }, []);
+
+  const fetchStats = async () => {
+    try {
+      const data = await getDashboardStats();
+      setStats(data);
+    } catch (err) {
+      alert("Failed to load dashboard stats");
+    }
+  };
+
+  if (!stats) {
+    return <p className="p-6">Loading dashboard...</p>;
+  }
+
   return (
     <div className="space-y-6">
       <h2 className="text-2xl font-bold">Welcome, Admin 👋</h2>
@@ -7,10 +29,10 @@ const AdminDashboard = () => {
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard title="Users" value="120" />
-        <StatCard title="Patients" value="340" />
-        <StatCard title="Appointments" value="45" />
-        <StatCard title="Pending Bills" value="18" />
+        <StatCard title="Users" value={stats.users} />
+        <StatCard title="Patients" value={stats.patients} />
+        <StatCard title="Appointments" value={stats.appointments} />
+        <StatCard title="Pending Bills" value={stats.pending_bills} />
       </div>
     </div>
   );

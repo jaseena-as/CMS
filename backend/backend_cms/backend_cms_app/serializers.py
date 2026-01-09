@@ -112,9 +112,27 @@ class DoctorAvailabilitySerializer(serializers.ModelSerializer):
 
 
 class AppointmentSerializer(serializers.ModelSerializer):
+    doctor_name = serializers.CharField(
+        source="doctor.name", read_only=True
+    )
+    patient_name = serializers.CharField(
+        source="patient.name", read_only=True
+    )
+
     class Meta:
         model = Appointment
-        fields = "__all__"
+        fields = [
+            "id",
+            "patient",
+            "patient_name",
+            "doctor",
+            "doctor_name",
+            "appointment_date",
+            "appointment_time",
+            "status",
+            "notes",
+            "is_active",
+        ]
 
     def validate(self, data):
         doctor = data['doctor']
@@ -235,6 +253,25 @@ class PrescriptionSerializer(serializers.ModelSerializer):
         return instance
     
 class BillingSerializer(serializers.ModelSerializer):
+    patient_name = serializers.CharField(
+        source="patient.name", read_only=True
+    )
+    doctor_name = serializers.CharField(
+        source="doctor.name", read_only=True
+    )
     class Meta:
         model = Billing
-        fields = ['consultation_fee',]
+        # fields = ['consultation_fee',]
+        fields = [
+            "id",
+            "patient",
+            "patient_name",
+            "doctor",
+            "doctor_name",
+            "consultation_fee",
+            "medicine_charges",
+            "test_charges",
+            "total_amount",
+            "status",
+            "created_at",
+        ]
