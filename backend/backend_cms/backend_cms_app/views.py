@@ -16,6 +16,7 @@ from rest_framework.permissions import(
   IsAuthenticatedOrReadOnly,
   BasePermission,
 )
+from django.utils.timezone import now
 from .permissions import *
 from .utils import *
 from django.shortcuts import get_object_or_404
@@ -377,7 +378,7 @@ class DepartmentAPIView(APIView):
 
 class DoctorProfileAPIView(APIView):
     authentication_classes = [JWTAuthentication]
-    permission_classes = [IsAdminUserOnly]
+    permission_classes = [IsAdminOrReceptionist]
 
     
     def get(self, request, id=None):
@@ -570,7 +571,7 @@ class ReceptionistProfileAPIView(APIView):
 
 class MedicalTestAPIView(APIView):
     authentication_classes = [JWTAuthentication]
-    permission_classes = [IsAdminOrReceptionist]
+    permission_classes = [IsAdminOrReceptionistOrDoctor]
 
     def post(self, request):
         try:
@@ -632,7 +633,7 @@ class MedicalTestAPIView(APIView):
 
 
 class MedicineAPIView(APIView):
-    permission_classes = [IsAdminOrReceptionist]
+    permission_classes = [IsAdminOrReceptionistOrDoctor]
 
     #  GET (list OR detail)
     def get(self, request, id=None):
@@ -1093,18 +1094,15 @@ class PrescriptionAPIView(APIView):
                     {"detail": "Not allowed"},
                     status=status.HTTP_403_FORBIDDEN
                 )
-
             #  Prevent duplicate prescription
             if hasattr(consultation, 'prescription'):
                 return Response(
                     {"detail": "Prescription already exists"},
                     status=status.HTTP_400_BAD_REQUEST
                 )
-
             serializer = PrescriptionSerializer(data=request.data)
             serializer.is_valid(raise_exception=True)
             serializer.save(consultation=consultation)
-
             return Response(
                 {
                     "success": True,
@@ -1182,25 +1180,30 @@ class PrescriptionAPIView(APIView):
 
 
 class BillingAPIView(APIView):
-    permission_classes = [IsAdminOrReceptionist]
+    authentication_classes = [JWTAuthentication]
+    permission_classes = [IsAdminOrReceptionistOrDoctor]
 
     def get(self, request, consultation_id):
-        billing = get_object_or_404(
-            Billing,
-            consultation__id=consultation_id,
-            is_active=True
-        )
+        try:
+            billing = get_object_or_404(
+                Billing,
+                consultation__id=consultation_id,
+                is_active=True
+            )
 
-        return Response({
-            "success": True,
-            "data": {
-                "consultation_fee": billing.consultation_fee,
-                "medicine_charges": billing.medicine_charges,
-                "test_charges": billing.test_charges,
-                "total_amount": billing.total_amount,
-                "status": billing.status
-            }
-        }, status=status.HTTP_200_OK)
+            return Response({
+                "success": True,
+                "data": {
+                    "consultation_fee": billing.consultation_fee,
+                    "medicine_charges": billing.medicine_charges,
+                    "test_charges": billing.test_charges,
+                    "total_amount": billing.total_amount,
+                    "status": billing.status
+                }
+            }, status=status.HTTP_200_OK)
+        
+        except Exception as e:
+            return error_response(errors=str(e))
 
 
     def post(self, request, consultation_id):
@@ -1262,31 +1265,35 @@ class BillingAPIView(APIView):
             return error_response(errors=str(e))
 
     def put(self, request, consultation_id):
-        billing = get_object_or_404(
-            Billing,
-            consultation__id=consultation_id,
-            is_active=True
-        )
+        try:
+            billing = get_object_or_404(
+                Billing,
+                consultation__id=consultation_id,
+                is_active=True
+            )
 
-        status_value = request.data.get("status")
+            status_value = request.data.get("status")
 
-        if status_value not in ["PAID", "PENDING"]:
+            if status_value not in ["PAID", "PENDING"]:
+                return Response({
+                    "success": False,
+                    "message": "Invalid status"
+                }, status=status.HTTP_400_BAD_REQUEST)
+
+            billing.status = status_value
+            billing.save()
+
             return Response({
-                "success": False,
-                "message": "Invalid status"
-            }, status=status.HTTP_400_BAD_REQUEST)
+                "success": True,
+                "message": "Billing updated",
+                "data": {
+                    "status": billing.status,
+                    "total_amount": billing.total_amount
+                }
+            }, status=status.HTTP_200_OK)
 
-        billing.status = status_value
-        billing.save()
-
-        return Response({
-            "success": True,
-            "message": "Billing updated",
-            "data": {
-                "status": billing.status,
-                "total_amount": billing.total_amount
-            }
-        }, status=status.HTTP_200_OK)
+        except Exception as e:
+            return error_response(errors=str(e))
 
 
     def delete(self, request, consultation_id):
@@ -1310,7 +1317,7 @@ class BillingAPIView(APIView):
 
 
 class BillingFetchAPIView(APIView):
-    permission_classes = [IsAdminOrReceptionist]
+    permission_classes = [IsAdminOrReceptionistOrDoctor]
 
     def get(self, request, id=None):
         try:
@@ -1320,12 +1327,12 @@ class BillingFetchAPIView(APIView):
                     id=id,
                     is_active=True
                 )
-                serializer = BillingSerializer(billing)
+                serializer = BillingReadSerializer(billing)
             else:
                 billings = Billing.objects.select_related(
                     "patient", "doctor"
                 ).filter(is_active=True)
-                serializer = BillingSerializer(billings, many=True)
+                serializer = BillingReadSerializer(billings, many=True)
 
             return Response({
                 "success": True,
@@ -1340,15 +1347,337 @@ class AdminDashboardStatsAPIView(APIView):
     permission_classes = [IsAdminUser]
 
     def get(self, request):
-        return Response({
-            "success": True,
-            "data": {
-                "users": User.objects.count(),
-                "patients": PatientProfile.objects.filter(is_active=True).count(),
-                "appointments": Appointment.objects.filter(is_active=True).count(),
-                "pending_bills": Billing.objects.filter(
-                    status="PENDING",
+        try:
+            return Response({
+                "success": True,
+                "data": {
+                    "users": User.objects.count(),
+                    "patients": PatientProfile.objects.filter(is_active=True).count(),
+                    "appointments": Appointment.objects.filter(is_active=True).count(),
+                    "pending_bills": Billing.objects.filter(
+                        status="PENDING",
+                        is_active=True
+                    ).count()
+                }
+            })
+
+        except Exception as e:
+            return error_response(errors=str(e))
+
+
+class ReceptionistDashboardAPIView(APIView):
+    permission_classes = [IsReceptionistOnly]
+
+    def get(self, request):
+        try:
+            today = timezone.now().date()
+
+            return Response({
+                "success": True,
+                "data": {
+                    "patients": PatientProfile.objects.filter(is_active=True).count(),
+                    "appointments": Appointment.objects.filter(is_active=True).count(),
+                    "today_appointments": Appointment.objects.filter(
+                        appointment_date=today,
+                        is_active=True
+                    ).count(),
+                    "pending_bills": Billing.objects.filter(
+                        status="PENDING",
+                        is_active=True
+                    ).count(),
+                }
+            }, status=status.HTTP_200_OK)
+
+        except Exception as e:
+            return error_response(errors=str(e))
+
+
+
+
+
+
+class PatientPrescriptionsAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        try:
+            patient = PatientProfile.objects.get(user=request.user)
+
+            prescriptions = (
+                Prescription.objects
+                .filter(
+                    consultation__appointment__patient=patient,
                     is_active=True
-                ).count()
-            }
-        })
+                )
+                .select_related(
+                    'consultation',
+                    'consultation__appointment__doctor'
+                )
+                .prefetch_related('items')
+                .order_by('-created_at')
+            )
+
+            data = []
+
+            for prescription in prescriptions:
+                consultation = prescription.consultation
+                appointment = consultation.appointment
+                doctor = appointment.doctor
+
+                items = []
+                for item in prescription.items.all():
+                    items.append({
+                        "medicine": item.medicine_variant.medicine.name
+                        if item.medicine_variant else None,
+                        "dosage": item.medicine_variant.dosage
+                        if item.medicine_variant else None,
+                        "test": item.medical_test.name
+                        if item.medical_test else None,
+                        "duration": item.duration,
+                        "instructions": item.instructions
+                    })
+
+                data.append({
+                    "prescription_id": prescription.id,
+                    "doctor_name": doctor.name,
+                    "doctor_specialization": doctor.specialization,
+                    "consultation_date": appointment.appointment_date,
+                    "diagnosis": consultation.diagnosis,
+                    "advice": prescription.advice,
+                    "items": items
+                })
+
+            return Response({
+                "success": True,
+                "prescriptions": data
+            })
+
+        except PatientProfile.DoesNotExist:
+            return Response({
+                "success": False,
+                "message": "Patient profile not found"
+            }, status=404)
+
+        except Exception as e:
+            return error_response(errors=str(e))
+
+class PatientAppointmentsAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        try:
+            # get logged-in patient profile
+            patient = PatientProfile.objects.get(user=request.user)
+
+            appointments = (
+                Appointment.objects
+                .filter(patient=patient, is_active=True)
+                .select_related('doctor', 'doctor__department')
+                .order_by('-appointment_date', '-appointment_time')
+            )
+
+            data = []
+            for appt in appointments:
+                data.append({
+                    "appointment_id": appt.id,
+                    "date": appt.appointment_date,
+                    "time": appt.appointment_time,
+                    "status": appt.status,
+                    "doctor_name": appt.doctor.name,
+                    "doctor_specialization": appt.doctor.specialization,
+                    "department": appt.doctor.department.name if appt.doctor.department else None,
+                    "has_consultation": hasattr(appt, 'consultation')
+                })
+
+            return Response({
+                "success": True,
+                "appointments": data
+            })
+
+        except PatientProfile.DoesNotExist:
+            return Response({
+                "success": False,
+                "message": "Patient profile not found"
+            }, status=404)
+
+        except Exception as e:
+            return error_response(errors=str(e))
+
+
+class PatientDashboardAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        try:
+            user = request.user
+
+            if user.role != "PATIENT":
+                return Response({"error": "Unauthorized"}, status=403)
+
+            patient = PatientProfile.objects.get(user=user)
+
+            total_appointments = Appointment.objects.filter(
+                patient=patient,
+                is_active=True
+            ).count()
+
+            upcoming_appointments = Appointment.objects.filter(
+                patient=patient,
+                appointment_date__gte=now().date(),
+                is_active=True
+            ).count()
+
+            completed_consultations = Consultation.objects.filter(
+                appointment__patient=patient,
+                is_active=True
+            ).count()
+
+            prescriptions_count = Prescription.objects.filter(
+                consultation__appointment__patient=patient,
+                is_active=True
+            ).count()
+
+            return Response({
+                "total_appointments": total_appointments,
+                "upcoming_appointments": upcoming_appointments,
+                "completed_consultations": completed_consultations,
+                "prescriptions_received": prescriptions_count,
+            })
+
+        except Exception as e:
+            return error_response(errors=str(e))
+
+
+
+
+
+
+class DoctorAppointmentsAPIView(APIView):
+    permission_classes = [IsDoctorOnly]
+
+    def get(self, request):
+        try:
+            doctor = request.user.doctor_profile  # 🔑 IMPORTANT
+
+            appointments = Appointment.objects.filter(
+                doctor=doctor,
+                is_active=True
+            ).order_by("-appointment_date", "-appointment_time")
+
+            serializer = AppointmentSerializer(appointments, many=True)
+
+            return Response({
+                "success": True,
+                "data": serializer.data
+            })
+
+        except Exception as e:
+            return error_response(errors=str(e))
+
+
+# class StartConsultationAPIView(APIView):
+#     permission_classes = [IsDoctorOnly]
+
+#     def post(self, request, appointment_id):
+#         try:
+#             doctor = request.user.doctor_profile
+
+#             appointment = get_object_or_404(
+#                 Appointment,
+#                 id=appointment_id,
+#                 doctor=doctor,
+#                 is_active=True
+#             )
+
+#             if hasattr(appointment, 'consultation'):
+#                 return Response({
+#                     "success": False,
+#                     "message": "Consultation already exists"
+#                 }, status=400)
+
+#             consultation = Consultation.objects.create(
+#                 appointment=appointment,
+#                 symptoms=request.data.get("symptoms"),
+#                 diagnosis=request.data.get("diagnosis"),
+#                 notes=request.data.get("notes")
+#             )
+
+#             return Response({
+#                 "success": True,
+#                 "consultation_id": consultation.id
+#             })
+
+#         except Exception as e:
+#             return error_response(errors=str(e))
+
+
+
+
+class DoctorConsultedAppointmentsAPIView(APIView):
+    permission_classes = [IsDoctorOnly]
+
+    def get(self, request):
+        try:
+            doctor = DoctorProfile.objects.get(user=request.user)
+
+            appointments = Appointment.objects.filter(
+                doctor=doctor,
+                is_active=True,
+                consultation__isnull=False
+            ).select_related(
+                "patient", "doctor"
+            ).order_by("-appointment_date","-appointment_time")
+
+
+            serializer = AppointmentSerializer(appointments, many=True)
+
+            return Response({
+                "success": True,
+                "count": appointments.count(),
+                "data": serializer.data
+            }, status=status.HTTP_200_OK)
+
+        except DoctorProfile.DoesNotExist:
+            return Response({
+                "success": False,
+                "message": "Doctor not found for this user"
+            }, status=status.HTTP_404_NOT_FOUND)
+
+
+
+
+class DoctorPendingAppointmentsAPIView(APIView):
+    permission_classes = [IsDoctorOnly]
+
+    def get(self, request):
+        try:
+            # Get the doctor object linked to the logged-in user
+            doctor = DoctorProfile.objects.get(user=request.user)
+
+            # Fetch appointments for this doctor where consultation does NOT exist
+            appointments = Appointment.objects.filter(
+                doctor=doctor,
+                is_active=True,
+                consultation__isnull=True
+            ).select_related("patient", "doctor")
+
+            serializer = AppointmentSerializer(appointments, many=True)
+
+            return Response({
+                "success": True,
+                "count": appointments.count(),
+                "data": serializer.data
+            }, status=status.HTTP_200_OK)
+
+        except DoctorProfile.DoesNotExist:
+            return Response({
+                "success": False,
+                "message": "Doctor not found"
+            }, status=status.HTTP_404_NOT_FOUND)
+
+        except Exception as e:
+            return Response({
+                "success": False,
+                "message": "Something went wrong",
+                "errors": str(e)
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

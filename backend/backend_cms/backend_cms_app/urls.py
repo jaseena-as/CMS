@@ -56,4 +56,27 @@ urlpatterns = [
     path("billing/", BillingFetchAPIView.as_view()),
 
     path("admin/dashboard-stats/", AdminDashboardStatsAPIView.as_view()),
+    path("receptionist/dashboard/", ReceptionistDashboardAPIView.as_view()),
+    
+    # path("medicine-variant/",MedicineVariantAPIView.as_view()),
+
+    
+
+    path('appointments/',PatientAppointmentsAPIView.as_view(),name='patient-appointments'),
+    path('patient/prescriptions/',PatientPrescriptionsAPIView.as_view(),name='patient-prescriptions'),
+    path("patient/dashboard/", PatientDashboardAPIView.as_view()),
+
+    
+
+    path("doctor/appointments/", DoctorAppointmentsAPIView.as_view()),
+    path("doctor/appointments/pending/", DoctorPendingAppointmentsAPIView.as_view()),
+    path("doctor/consultations/", DoctorConsultedAppointmentsAPIView.as_view()),
+    path("consultation/<int:appointment_id>/", ConsultationAPIView.as_view()),
+    path("doctor/prescription/<int:consultation_id>/", PrescriptionAPIView.as_view()),
+    path("doctor/billing/<int:consultation_id>/", BillingAPIView.as_view()),
+   
+
+
+
+
 ]

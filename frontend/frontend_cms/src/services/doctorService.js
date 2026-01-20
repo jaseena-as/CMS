@@ -1,0 +1,70 @@
+import api from "./api";
+
+/* ===========================
+   APPOINTMENTS
+=========================== */
+
+// Pending appointments (no consultation yet)
+export const getPendingAppointments = () =>
+  api.get("/doctor/appointments/pending/");
+
+// Appointments already consulted
+export const getConsultedAppointments = () =>
+   api.get("/doctor/consultations/");
+
+
+/* ===========================
+   CONSULTATION
+=========================== */
+
+// Start consultation
+export const startConsultation = (appointmentId, data) =>
+  api.post(`/consultation/${appointmentId}/`, data);
+
+// Update consultation
+export const getConsultation = (consultationId) =>
+  api.get(`/consultation/${consultationId}/`);
+
+
+// Update consultation
+export const updateConsultation = (appointmentId, data) =>
+  api.put(`/consultation/${appointmentId}/`, data);
+
+
+
+/* ===========================
+   PRESCRIPTION
+=========================== */
+
+// Fetch prescription
+export const getPrescription = (consultationId) =>
+  api.get(`/doctor/prescription/${consultationId}/`);
+
+// Create / Update prescription
+export const savePrescription = (consultationId, data) =>
+  api.post(`/doctor/prescription/${consultationId}/`, data);
+
+export const updatePrescription = (consultationId, data) =>
+  api.put(`/doctor/prescription/${consultationId}/`, data);
+
+
+/* ===========================
+   BILLING
+=========================== */
+
+// Fetch billing
+export const getBilling = (consultationId) =>
+  api.get(`/doctor/billing/${consultationId}/`);
+
+// Create billing
+export const createBilling = (consultationId, data) =>
+  api.post(`/doctor/billing/${consultationId}/`, data);
+
+export const updateBilling = (consultationId, data) =>
+  api.put(`/doctor/billing/${consultationId}/`, data);
+
+export const getMedicines = () =>
+  api.get("/medicine/");
+
+export const getMedicalTests = () =>
+  api.get("/medicaltest/");

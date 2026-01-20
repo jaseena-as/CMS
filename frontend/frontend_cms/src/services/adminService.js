@@ -149,3 +149,12 @@ export const getDashboardStats = async () => {
   const res = await api.get("/admin/dashboard-stats/");
   return res.data.data;
 };
+
+export const getMyProfile = async () => {
+  const res = await api.get("/profile/");
+  return res.data;
+};
+
+
+export const updateBillingStatus = (consultationId, status) =>
+  api.put(`/billing/${consultationId}/`, { status });

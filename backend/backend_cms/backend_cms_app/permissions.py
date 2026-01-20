@@ -33,3 +33,15 @@ class IsAdminOrReceptionist(BasePermission):
 class IsDoctorOrReceptionist(BasePermission):
     def has_permission(self, request, view):
         return request.user.is_authenticated and request.user.role == 'DOCTOR' or request.user.role == 'RECEPTIONIST'
+
+
+
+
+class IsAdminOrReceptionistOrDoctor(BasePermission):
+    def has_permission(self, request, view):
+        user = request.user
+
+        if not user or not user.is_authenticated:
+            return False
+
+        return user.role in ['ADMIN', 'RECEPTIONIST', 'DOCTOR']

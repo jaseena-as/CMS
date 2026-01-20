@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { LogOut } from "lucide-react";
 
 const DoctorLayout = () => {
   const { auth, logout } = useAuth();
@@ -11,7 +12,7 @@ const DoctorLayout = () => {
 
   const handleLogout = () => {
     logout();
-    navigate("/login");
+    navigate("/");
   };
 
   return (
@@ -76,15 +77,16 @@ const DoctorLayout = () => {
         <header className="flex justify-between items-center p-4 bg-white border-b">
           <div>
             <p className="text-sm text-gray-500">Logged in as</p>
-            <p className="font-medium">{auth.name || auth.email}</p>
+            <p className="font-medium">{auth?.name || auth?.email}</p>
           </div>
 
           <button
             onClick={handleLogout}
-            className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600"
-          >
+            className="flex items-center gap-2 text-red-600 hover:text-red-700 font-medium"
+        >
+            <LogOut size={18} />
             Logout
-          </button>
+        </button>
         </header>
 
         {/* Page Content */}

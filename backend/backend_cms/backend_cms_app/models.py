@@ -278,7 +278,7 @@ class UserOTP(TimeStampModel):
 #--------------Availability Slot--------------------
 
 class DoctorAvailability(models.Model):
-
+    
     DAYS_OF_WEEK = [
         ('SUN', 'Sunday'),
         ('MON', 'Monday'),

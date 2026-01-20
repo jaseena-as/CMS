@@ -11,12 +11,14 @@ import {
   TestTube,
   FileText,
 } from "lucide-react";
+import {FiUserPlus} from "react-icons/fi";
 import { useAuth } from "../context/AuthContext";
 
 const ReceptionistLayout = () => {
   const [open, setOpen] = useState(true);
   const { auth, logout } = useAuth();
   const navigate = useNavigate();
+  const hideRegisterButton = location.pathname === "/receptionist/register";
 
   const handleLogout = () => {
     logout();
@@ -29,7 +31,7 @@ const ReceptionistLayout = () => {
       <aside
         className={`${
           open ? "w-64" : "w-16"
-        } bg-teal-900 text-white transition-all duration-300 flex flex-col`}
+        } bg-blue-900 text-white transition-all duration-300 flex flex-col`}
       >
         {/* Sidebar Header */}
         <div className="flex items-center justify-between p-4 border-b border-teal-700">
@@ -80,7 +82,7 @@ const ReceptionistLayout = () => {
           </NavLink>
 
           <NavLink
-            to="/receptionist/doctors"
+            to="/receptionist/doctor-schedules"
             className={({ isActive }) =>
               `flex items-center gap-3 px-3 py-2 rounded-md hover:bg-teal-800 ${
                 isActive ? "bg-teal-800" : ""
@@ -160,17 +162,29 @@ const ReceptionistLayout = () => {
             Welcome, {auth?.name || auth?.email}
           </h2>
 
+          <div className="flex items-center gap-4">
+          {!hideRegisterButton && (
+            <button
+              onClick={() => navigate("/receptionist/register")}
+              className="flex items-center ml-10 gap-2 text-sm bg-blue-600 text-white px-3 py-1.5 rounded hover:bg-blue-700"
+            >
+              <FiUserPlus />
+              Register Patients
+            </button>
+          )}
+
            <button
             onClick={handleLogout}
             className="flex items-center gap-2 text-red-600 hover:text-red-700 font-medium"
-          >
+        >
             <LogOut size={18} />
             Logout
-          </button>
+        </button>
+        </div>
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 p-6">
+        <main className="flex-1 p-6 overflow-y-auto">
           <Outlet />
         </main>
       </div>

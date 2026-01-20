@@ -62,7 +62,7 @@ const PatientLayout = () => {
           </NavLink>
 
           <NavLink
-            to="/patient/consultations"
+            to="/patient/prescriptions"
             className={({ isActive }) =>
               `flex items-center gap-3 px-3 py-2 rounded-md hover:bg-blue-800 ${
                 isActive ? "bg-blue-800" : ""
@@ -70,7 +70,7 @@ const PatientLayout = () => {
             }
           >
             <ClipboardList size={20} />
-            {open && <span>My Consultations</span>}
+            {open && <span>My Prescriptions</span>}
           </NavLink>
         </nav>
 
@@ -94,7 +94,7 @@ const PatientLayout = () => {
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 p-6">
+        <main className="flex-1 p-6 overflow-y-auto">
           <Outlet />
         </main>
       </div>

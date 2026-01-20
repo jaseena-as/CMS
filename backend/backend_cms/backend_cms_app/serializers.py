@@ -101,6 +101,9 @@ class ReceptionistProfileSerializer(serializers.ModelSerializer):
 
 
 class DoctorAvailabilitySerializer(serializers.ModelSerializer):
+    doctor_name = serializers.CharField(
+        source="doctor.name", read_only=True
+    )
     class Meta:
         model = DoctorAvailability
         fields = '__all__'
@@ -118,11 +121,16 @@ class AppointmentSerializer(serializers.ModelSerializer):
     patient_name = serializers.CharField(
         source="patient.name", read_only=True
     )
+    consultation_id = serializers.IntegerField(
+        source="consultation.id",
+        read_only=True
+    )
 
     class Meta:
         model = Appointment
         fields = [
             "id",
+            "consultation_id",
             "patient",
             "patient_name",
             "doctor",
@@ -170,7 +178,11 @@ class ConsultationSerializer(serializers.ModelSerializer):
 class MedicineVariantSerializer(serializers.ModelSerializer):
     class Meta:
         model = MedicineVariant
-        fields = '__all__'
+        fields = [
+            "id",
+            "dosage",
+            "price",
+        ]
 
 
 class MedicineSerializer(serializers.ModelSerializer):
@@ -218,8 +230,22 @@ class PrescriptionItemSerializer(serializers.ModelSerializer):
 class PrescriptionSerializer(serializers.ModelSerializer):
     items = PrescriptionItemSerializer(many=True)
 
+    # medicine_name = serializers.CharField(
+    #     source="medicine.name", read_only=True
+    # )
+    # variant_name = serializers.CharField(
+    #     source="medicine_variant.name", read_only=True
+    # )
+    # variant_price = serializers.CharField(
+    #     source="medicine_variant.price", read_only=True
+    # )
+    # test_name = serializers.CharField(
+    #     source="medicine_test.name", read_only=True
+    # )
+
     class Meta:
         model = Prescription
+        # fields = '__all__'
         exclude = ('consultation',)
 
     def create(self, validated_data):
@@ -259,19 +285,32 @@ class BillingSerializer(serializers.ModelSerializer):
     doctor_name = serializers.CharField(
         source="doctor.name", read_only=True
     )
+    consultation_id = serializers.IntegerField(
+        source="consultation.id", read_only=True
+    )
     class Meta:
         model = Billing
-        # fields = ['consultation_fee',]
-        fields = [
-            "id",
-            "patient",
-            "patient_name",
-            "doctor",
-            "doctor_name",
-            "consultation_fee",
-            "medicine_charges",
-            "test_charges",
-            "total_amount",
-            "status",
-            "created_at",
-        ]
+        fields = ['consultation_fee',"consultation_id","doctor_name","patient_name",]
+        read_only_fields = [
+        "id","patient","doctor","medicine_charges",
+        "test_charges","total_amount","status","created_at",
+         ]
+
+
+class BillingReadSerializer(serializers.ModelSerializer):
+    patient_name = serializers.CharField(
+        source="patient.name", read_only=True
+    )
+    doctor_name = serializers.CharField(
+        source="doctor.name", read_only=True
+    )
+    consultation_id = serializers.IntegerField(
+        source="consultation.id", read_only=True
+    )
+    
+    class Meta:
+        model = Billing
+        fields = ['consultation_fee',"consultation_id","doctor_name","patient_name",
+        "id","patient","doctor","medicine_charges",
+        "test_charges","total_amount","status","created_at",
+         ]
