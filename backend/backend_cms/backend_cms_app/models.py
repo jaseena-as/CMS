@@ -257,8 +257,27 @@ class Billing(TimeStampModel):
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='PENDING')
     is_active = models.BooleanField(default=True)
 
+    # def save(self, *args, **kwargs):
+    #     self.total_amount = self.consultation_fee + self.medicine_charges + self.test_charges
+    #     super().save(*args, **kwargs)
+
     def save(self, *args, **kwargs):
-        self.total_amount = self.consultation_fee + self.medicine_charges + self.test_charges
+        if self.consultation and hasattr(self.consultation, "prescription"):
+            from .utils import calculate_prescription_charges
+
+            medicine, test = calculate_prescription_charges(
+                self.consultation.prescription
+            )
+
+            self.medicine_charges = medicine
+            self.test_charges = test
+
+        self.total_amount = (
+            self.consultation_fee +
+            self.medicine_charges +
+            self.test_charges
+        )
+
         super().save(*args, **kwargs)
 
     def __str__(self):

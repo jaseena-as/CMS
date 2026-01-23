@@ -16,6 +16,9 @@ def calculate_prescription_charges(prescription):
     return medicine_total, test_total
 
 
+
+
+
 class CustomPagination(PageNumberPagination):
     page_size = 50  # default items per page
     page_size_query_param = 'page_size'  # frontend can override

@@ -93,7 +93,7 @@ const DoctorPrescription = () => {
     try {
       if (isEdit) {
         await updatePrescription(consultationId, { items });
-        alert("Prescription updated successfully");
+        alert("Prescription updated successfully!");
       } else {
         await savePrescription(consultationId, { items });
         alert("Prescription saved successfully");

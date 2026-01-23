@@ -21,7 +21,7 @@ export const getConsultedAppointments = () =>
 export const startConsultation = (appointmentId, data) =>
   api.post(`/consultation/${appointmentId}/`, data);
 
-// Update consultation
+// Getconsultation
 export const getConsultation = (consultationId) =>
   api.get(`/consultation/${consultationId}/`);
 

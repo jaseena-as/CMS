@@ -3,6 +3,9 @@ from django.contrib.auth import authenticate
 from django.utils import timezone
 from datetime import timedelta
 from .models import *
+from decimal import Decimal
+from .utils import calculate_prescription_charges
+
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -215,42 +218,143 @@ class MedicalTestSerializer(serializers.ModelSerializer):
         read_only_fields = ['is_active']
 
 
+# class PrescriptionItemSerializer(serializers.ModelSerializer):
+#     class Meta:
+#         model = PrescriptionItem
+#         exclude = ('prescription',)
+
+#     def validate(self, data):
+#         if not data.get('medicine_variant') and not data.get('medical_test'):
+#             raise serializers.ValidationError(
+#                 "Either medicine_variant or medical_test is required"
+#             )
+#         return data
+
+# class PrescriptionSerializer(serializers.ModelSerializer):
+#     items = PrescriptionItemSerializer(many=True)
+
+#     # medicine_name = serializers.CharField(
+#     #     source="medicine_variant.medicine.name",
+#     #     read_only=True
+#     # )
+#     # variant_name = serializers.CharField(
+#     #     source="medicine_variant.name",
+#     #     read_only=True
+#     # )
+#     # medical_test_name = serializers.CharField(
+#     #     source="medical_test.name",
+#     #     read_only=True
+#     # )
+
+#     # medicine_name = serializers.CharField(
+#     #     source="medicine_variant.medicine.name",
+#     #     read_only=True
+#     # )
+#     # variant_dosage = serializers.CharField(
+#     #     source="medicine_variant.dosage",
+#     #     read_only=True
+#     # )
+#     # variant_price = serializers.DecimalField(
+#     #     source="medicine_variant.price",
+#     #     max_digits=10,
+#     #     decimal_places=2,
+#     #     read_only=True
+#     # )
+#     # medical_test_name = serializers.CharField(
+#     #     source="medical_test.name",
+#     #     read_only=True
+#     # )
+
+#     class Meta:
+#         model = Prescription
+#         # fields = ['id', 'medicine_variant', 'medical_test', 'medicine_name','variant_dosage', 'variant_price', 'variant_name', 'medical_test_name',
+#         # 'duration', 'instructions', 'created_at', 'updated_at']
+#         exclude = ('consultation',)
+
+#     def create(self, validated_data):
+#         items_data = validated_data.pop('items')
+
+#         prescription = Prescription.objects.create(**validated_data)
+
+#         for item in items_data:
+#             PrescriptionItem.objects.create(
+#                 prescription=prescription,
+#                 **item
+#             )
+
+#         return prescription
+
+#     def update(self, instance, validated_data):
+#         items_data = validated_data.pop('items', None)
+
+#         for attr, value in validated_data.items():
+#             setattr(instance, attr, value)
+#         instance.save()
+
+#         if items_data is not None:
+#             instance.items.all().delete()
+#             for item in items_data:
+#                 PrescriptionItem.objects.create(
+#                     prescription=instance,
+#                     **item
+#                 )
+
+#         return instance
+
+
 class PrescriptionItemSerializer(serializers.ModelSerializer):
+
+    medicine_name = serializers.CharField(
+        source="medicine_variant.medicine.name",
+        read_only=True
+    )
+    variant_dosage = serializers.CharField(
+        source="medicine_variant.dosage",
+        read_only=True
+    )
+    variant_price = serializers.DecimalField(
+        source="medicine_variant.price",
+        max_digits=10,
+        decimal_places=2,
+        read_only=True
+    )
+
+    medical_test_name = serializers.SerializerMethodField()
+
     class Meta:
         model = PrescriptionItem
-        exclude = ('prescription',)
+        fields = [
+            "id",
+            "medicine_variant",
+            "medicine_name",
+            "variant_dosage",
+            "variant_price",
+            "medical_test",
+            "medical_test_name",
+            "duration",
+            "instructions",
+            "created_at",
+            "updated_at",
+        ]
 
-    def validate(self, data):
-        if not data.get('medicine_variant') and not data.get('medical_test'):
-            raise serializers.ValidationError(
-                "Either medicine_variant or medical_test is required"
-            )
-        return data
-
+    def get_medical_test_name(self, obj):
+        return obj.medical_test.name if obj.medical_test else None
 class PrescriptionSerializer(serializers.ModelSerializer):
     items = PrescriptionItemSerializer(many=True)
 
-    # medicine_name = serializers.CharField(
-    #     source="medicine.name", read_only=True
-    # )
-    # variant_name = serializers.CharField(
-    #     source="medicine_variant.name", read_only=True
-    # )
-    # variant_price = serializers.CharField(
-    #     source="medicine_variant.price", read_only=True
-    # )
-    # test_name = serializers.CharField(
-    #     source="medicine_test.name", read_only=True
-    # )
-
     class Meta:
         model = Prescription
-        # fields = '__all__'
-        exclude = ('consultation',)
+        fields = [
+            "id",
+            "items",
+            "advice",
+            "created_at",
+            "updated_at",
+            "is_active",
+        ]
 
     def create(self, validated_data):
-        items_data = validated_data.pop('items')
-
+        items_data = validated_data.pop("items", [])
         prescription = Prescription.objects.create(**validated_data)
 
         for item in items_data:
@@ -258,12 +362,31 @@ class PrescriptionSerializer(serializers.ModelSerializer):
                 prescription=prescription,
                 **item
             )
-
         return prescription
 
-    def update(self, instance, validated_data):
-        items_data = validated_data.pop('items', None)
+    # def update(self, instance, validated_data):
+    #     items_data = validated_data.pop("items", None)
 
+    #     # update prescription fields
+    #     for attr, value in validated_data.items():
+    #         setattr(instance, attr, value)
+    #     instance.save()
+
+    #     if items_data is not None:
+    #         instance.items.all().delete()
+    #         for item in items_data:
+    #             PrescriptionItem.objects.create(
+    #                 prescription=instance,
+    #                 **item
+    #             )
+
+    #     return instance
+
+   
+    def update(self, instance, validated_data):
+        items_data = validated_data.pop("items", None)
+
+        # update prescription fields
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
         instance.save()
@@ -276,8 +399,30 @@ class PrescriptionSerializer(serializers.ModelSerializer):
                     **item
                 )
 
+        # 🔥 AUTO-UPDATE BILLING IF EXISTS
+        if hasattr(instance.consultation, "billing"):
+            billing = instance.consultation.billing
+
+            medicine_charges, test_charges = calculate_prescription_charges(
+                instance
+            )
+
+            billing.medicine_charges = medicine_charges
+            billing.test_charges = test_charges
+
+            billing.total_amount = (
+                billing.consultation_fee +
+                medicine_charges +
+                test_charges
+            )
+
+            billing.save()
+
         return instance
-    
+
+
+
+        
 class BillingSerializer(serializers.ModelSerializer):
     patient_name = serializers.CharField(
         source="patient.name", read_only=True
@@ -313,4 +458,4 @@ class BillingReadSerializer(serializers.ModelSerializer):
         fields = ['consultation_fee',"consultation_id","doctor_name","patient_name",
         "id","patient","doctor","medicine_charges",
         "test_charges","total_amount","status","created_at",
-         ]
+        ]

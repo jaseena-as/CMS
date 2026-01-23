@@ -1140,6 +1140,8 @@ class PrescriptionAPIView(APIView):
             serializer.is_valid(raise_exception=True)
             serializer.save()
 
+            
+
             return Response(
                 {
                     "success": True,
@@ -1264,6 +1266,93 @@ class BillingAPIView(APIView):
         except Exception as e:
             return error_response(errors=str(e))
 
+    # def put(self, request, consultation_id):
+    #     try:
+    #         billing = get_object_or_404(
+    #             Billing,
+    #             consultation__id=consultation_id,
+    #             is_active=True
+    #         )
+
+    #         consultation_fee = request.data.get("consultation_fee")
+            
+
+    #         # ✅ Doctor updating consultation fee
+    #         if consultation_fee is not None:
+    #             billing.consultation_fee = consultation_fee
+
+    #         status_value = request.data.get("status")
+
+    #         if status_value not in ["PAID", "PENDING"]:
+    #             return Response({
+    #                 "success": False,
+    #                 "message": "Invalid status"
+    #             }, status=status.HTTP_400_BAD_REQUEST)
+
+    #         billing.status = status_value
+    #         billing.save()
+
+    #         return Response({
+    #             "success": True,
+    #             "message": "Billing updated",
+    #             "data": {
+    #                 "status": billing.status,
+    #                 "total_amount": billing.total_amount
+    #             }
+    #         }, status=status.HTTP_200_OK)
+
+    #     except Exception as e:
+    #         return error_response(errors=str(e))
+
+    # def put(self, request, consultation_id):
+    #     try:
+    #         billing = get_object_or_404(
+    #             Billing,
+    #             consultation__id=consultation_id,
+    #             is_active=True
+    #         )
+
+    #         # 1️⃣ Update consultation fee if sent
+    #         if "consultation_fee" in request.data:
+    #             billing.consultation_fee = request.data.get("consultation_fee")
+
+    #         # 2️⃣ Update status if sent
+    #         if "status" in request.data:
+    #             if request.data["status"] not in ["PAID", "PENDING"]:
+    #                 return Response({
+    #                     "success": False,
+    #                     "message": "Invalid status"
+    #                 }, status=status.HTTP_400_BAD_REQUEST)
+
+    #             billing.status = request.data["status"]
+
+    #         # 3️⃣ Recalculate medicine & test charges (auto)
+    #         prescription = billing.consultation.prescription
+    #         medicine_charges, test_charges = calculate_prescription_charges(prescription)
+
+    #         billing.medicine_charges = medicine_charges
+    #         billing.test_charges = test_charges
+
+    #         billing.save()
+
+    #         return Response({
+    #             "success": True,
+    #             "message": "Billing updated successfully",
+    #             "data": {
+    #                 "consultation_fee": billing.consultation_fee,
+    #                 "medicine_charges": billing.medicine_charges,
+    #                 "test_charges": billing.test_charges,
+    #                 "total_amount": billing.total_amount,
+    #                 "status": billing.status,
+    #             }
+    #         }, status=status.HTTP_200_OK)
+
+    #     except Exception as e:
+    #         return error_response(errors=str(e))
+
+
+    from decimal import Decimal
+
     def put(self, request, consultation_id):
         try:
             billing = get_object_or_404(
@@ -1272,28 +1361,35 @@ class BillingAPIView(APIView):
                 is_active=True
             )
 
-            status_value = request.data.get("status")
+            serializer = BillingSerializer(
+                billing,
+                data=request.data,
+                partial=True
+            )
 
-            if status_value not in ["PAID", "PENDING"]:
+            if serializer.is_valid():
+                serializer.save()  # 👈 Decimal handled automatically
+
                 return Response({
-                    "success": False,
-                    "message": "Invalid status"
-                }, status=status.HTTP_400_BAD_REQUEST)
-
-            billing.status = status_value
-            billing.save()
+                    "success": True,
+                    "message": "Billing updated successfully",
+                    "data": {
+                        "consultation_fee": billing.consultation_fee,
+                        "medicine_charges": billing.medicine_charges,
+                        "test_charges": billing.test_charges,
+                        "total_amount": billing.total_amount,
+                    }
+                }, status=status.HTTP_200_OK)
 
             return Response({
-                "success": True,
-                "message": "Billing updated",
-                "data": {
-                    "status": billing.status,
-                    "total_amount": billing.total_amount
-                }
-            }, status=status.HTTP_200_OK)
+                "success": False,
+                "errors": serializer.errors
+            }, status=status.HTTP_400_BAD_REQUEST)
 
         except Exception as e:
             return error_response(errors=str(e))
+
+
 
 
     def delete(self, request, consultation_id):
