@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getPendingAppointments } from "../../services/doctorService";
 import { useNavigate } from "react-router-dom";
+import {formatDateDMY} from "../utils";
 
 const DoctorAppointments = () => {
   const [appointments, setAppointments] = useState([]);
@@ -40,7 +41,7 @@ const DoctorAppointments = () => {
                 Appointment Details
               </p>
               <p className="text-gray-700">
-                {appt.appointment_date}
+                {formatDateDMY(appt.appointment_date)} • {appt.appointment_time}
               </p>
             </div>
 

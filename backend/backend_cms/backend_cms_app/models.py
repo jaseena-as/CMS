@@ -4,6 +4,7 @@ from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin, BaseU
 from datetime import date
 from django.utils import timezone
 from django.utils.text import slugify
+from django.db.models import Q
 
 # -------------------- USER --------------------
 
@@ -52,7 +53,7 @@ class TimeStampModel(models.Model):
 # -------------------- DEPARTMENT --------------------
 
 class Department(TimeStampModel):
-    name = models.CharField(max_length=100, unique=True)
+    name = models.CharField(max_length=100)
     description = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
     slug = models.SlugField(unique=True, blank=True)
@@ -65,6 +66,15 @@ class Department(TimeStampModel):
     
     def __str__(self): 
         return self.name
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['name'],
+                condition=models.Q(is_active=True),
+                name='unique_active_dname'
+            )
+        ]
 
 
 
@@ -159,7 +169,7 @@ class Appointment(TimeStampModel):
     appointment_date = models.DateField()
     appointment_time = models.TimeField()   # ✅ NOT CharField
 
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES,default='CONFIRMED')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='CONFIRMED')
     notes = models.TextField(blank=True, null=True)
     is_active = models.BooleanField(default=True)
 
@@ -188,12 +198,21 @@ class Consultation(TimeStampModel):
 # -------------------- MEDICINE --------------------
 
 class Medicine(TimeStampModel):
-    name = models.CharField(max_length=100, unique=True)
+    name = models.CharField(max_length=100)
     description = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
     
     def __str__(self):
         return self.name
+    
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['name'],
+                condition=models.Q(is_active=True),
+                name='unique_active_mname'
+            )
+        ]
 
 
 class MedicineVariant(TimeStampModel):
@@ -212,13 +231,22 @@ class MedicineVariant(TimeStampModel):
 # -------------------- TESTS --------------------
 
 class MedicalTest(TimeStampModel):
-    name = models.CharField(max_length=100, unique=True)
+    name = models.CharField(max_length=100)
     description = models.TextField(blank=True)
     price = models.DecimalField(max_digits=8, decimal_places=2)
     is_active = models.BooleanField(default=True)
     
     def __str__(self):
         return self.name
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['name'],
+                condition=models.Q(is_active=True),
+                name='unique_active_mtname'
+            )
+        ]
 
 
 # -------------------- PRESCRIPTION --------------------

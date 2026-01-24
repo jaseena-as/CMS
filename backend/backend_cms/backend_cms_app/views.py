@@ -22,6 +22,7 @@ from .utils import *
 from django.shortcuts import get_object_or_404
 from django.db.models import Q
 from rest_framework_simplejwt.authentication import JWTAuthentication
+from datetime import date
 
 class RegisterView(APIView):
     permission_classes = [IsAuthenticated]  # Only logged-in users can register
@@ -1351,7 +1352,7 @@ class BillingAPIView(APIView):
     #         return error_response(errors=str(e))
 
 
-    from decimal import Decimal
+    
 
     def put(self, request, consultation_id):
         try:
@@ -1777,3 +1778,83 @@ class DoctorPendingAppointmentsAPIView(APIView):
                 "message": "Something went wrong",
                 "errors": str(e)
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+
+
+
+
+class DoctorDashboardStatsAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        try:
+            doctor = get_object_or_404(
+                DoctorProfile,
+                user=request.user
+            )
+
+            today = date.today()
+
+            total_appointments = Appointment.objects.filter(
+                doctor=doctor,
+                is_active=True
+            ).count()
+
+            todays_appointments = Appointment.objects.filter(
+                doctor=doctor,
+                appointment_date=today,
+                is_active=True
+            ).count()
+
+            consulted_appointments = Appointment.objects.filter(
+                doctor=doctor,
+                status="COMPLETED",
+                is_active=True
+            ).count()
+
+            todays_pending = Appointment.objects.filter(
+                doctor=doctor,
+                appointment_date=today,
+                status__in=["PENDING", "CONFIRMED"],
+                is_active=True
+            ).count()
+
+            return Response({
+                "success": True,
+                "data": {
+                    "total_appointments": total_appointments,
+                    "todays_appointments": todays_appointments,
+                    "consulted_appointments": consulted_appointments,
+                    "todays_pending": todays_pending
+                }
+            })
+
+        except Exception as e:
+            return error_response(errors=str(e))
+
+
+
+class PatientAppointmentsAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, patient_id):
+        try:
+            appointments = Appointment.objects.filter(
+                patient_id=patient_id
+            ).select_related("doctor", "doctor__user")
+
+            serializer = AppointmentSerializer(
+                appointments, many=True
+            )
+
+            return Response({
+                "success": True,
+                "data": serializer.data
+            })
+        
+        except Exception as e:
+            return Response({
+                "success": False,
+                "message": "Failed to fetch patient appointments"
+            }, status=400)

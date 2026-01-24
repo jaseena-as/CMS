@@ -68,3 +68,9 @@ export const getMedicines = () =>
 
 export const getMedicalTests = () =>
   api.get("/medicaltest/");
+
+
+export const getDoctorDashboardStats = () => {
+  return api.get("/doctor/dashboard-stats/");
+};
+

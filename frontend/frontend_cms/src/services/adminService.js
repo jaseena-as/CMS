@@ -158,3 +158,12 @@ export const getMyProfile = async () => {
 
 export const updateBillingStatus = (consultationId, status) =>
   api.put(`/billing/${consultationId}/`, { status });
+
+
+export const deleteBilling = (consultationId) =>
+  api.delete(`/billing/${consultationId}/`);
+
+
+export const getPatientAppointments = (patientId) => {
+  return api.get(`/patients/${patientId}/appointments/`);
+};

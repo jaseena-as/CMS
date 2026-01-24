@@ -75,6 +75,10 @@ urlpatterns = [
     path("doctor/prescription/<int:consultation_id>/", PrescriptionAPIView.as_view()),
     path("doctor/billing/<int:consultation_id>/", BillingAPIView.as_view()),
    
+    path("doctor/dashboard-stats/",DoctorDashboardStatsAPIView.as_view()),
+
+    path("patients/<int:patient_id>/appointments/", PatientAppointmentsAPIView.as_view()),
+    
 
 
 

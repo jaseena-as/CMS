@@ -542,6 +542,44 @@ const ConsultationDetails = () => {
   return (
     <div className="p-6 bg-gray-50 min-h-screen space-y-8">
 
+      {/* ================= PATIENT DETAILS ================= */}
+      <div className="max-w-4xl mx-auto bg-white rounded-xl shadow">
+        <div className="border-b px-6 py-4">
+          <h2 className="text-xl font-semibold">Patient Details</h2>
+        </div>
+
+        <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <p className="text-sm text-gray-500">Patient Name</p>
+            <p className="font-semibold text-gray-800">
+              {consultation?.patient?.name || "—"}
+            </p>
+          </div>
+
+          <div>
+            <p className="text-sm text-gray-500">Gender</p>
+            <p className="font-semibold text-gray-800">
+              {consultation?.patient?.gender || "—"}
+            </p>
+          </div>
+
+          <div>
+            <p className="text-sm text-gray-500">Age</p>
+            <p className="font-semibold text-gray-800">
+              {consultation?.patient?.age || "—"}
+            </p>
+          </div>
+
+          <div>
+            <p className="text-sm text-gray-500">Phone</p>
+            <p className="font-semibold text-gray-800">
+              {consultation?.patient?.phone || "—"}
+            </p>
+          </div>
+        </div>
+      </div>
+
+
       {/* ================= CONSULTATION DETAILS ================= */}
       <div className="max-w-4xl mx-auto bg-white rounded-xl shadow">
         <div className="border-b px-6 py-4 flex justify-between items-center">

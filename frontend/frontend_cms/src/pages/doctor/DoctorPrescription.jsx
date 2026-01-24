@@ -146,7 +146,7 @@ const DoctorPrescription = () => {
               >
                 <option value="">Select variant</option>
                 {selectedMedicine?.variants?.map((v) => (
-                  <option key={v.id} value={v.id}>{v.dosage} - ${v.price}</option>
+                  <option key={v.id} value={v.id}>{v.dosage} - ₹{v.price}</option>
                 ))}
               </select>
 

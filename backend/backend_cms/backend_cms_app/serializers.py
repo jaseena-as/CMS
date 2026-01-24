@@ -171,8 +171,21 @@ class AppointmentSerializer(serializers.ModelSerializer):
 
         return data
 
+class PatientBasicSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PatientProfile
+        fields = [
+            "id",
+            "name",
+            "dob",
+            "age",
+            "phone",
+            "gender",
+        ]
 
 class ConsultationSerializer(serializers.ModelSerializer):
+
+    patient = PatientBasicSerializer(source="appointment.patient", read_only=True)
     class Meta:
         model = Consultation
         fields = '__all__'
@@ -435,10 +448,10 @@ class BillingSerializer(serializers.ModelSerializer):
     )
     class Meta:
         model = Billing
-        fields = ['consultation_fee',"consultation_id","doctor_name","patient_name",]
+        fields = ['consultation_fee',"consultation_id","status","doctor_name","patient_name",]
         read_only_fields = [
         "id","patient","doctor","medicine_charges",
-        "test_charges","total_amount","status","created_at",
+        "test_charges","total_amount","created_at",
          ]
 
 
@@ -459,3 +472,37 @@ class BillingReadSerializer(serializers.ModelSerializer):
         "id","patient","doctor","medicine_charges",
         "test_charges","total_amount","status","created_at",
         ]
+
+
+
+
+
+
+
+# class ConsultationSerializer(serializers.ModelSerializer):
+#     patient = serializers.SerializerMethodField()
+#     doctor = serializers.SerializerMethodField()
+
+#     class Meta:
+#         model = Consultation
+#         fields = [
+#             "id",
+#             "patient",
+#             "doctor",
+#             "created_at",
+#             "status",
+#             "is_active",
+#         ]
+#         resd_only_fields = ["appointment",]
+
+#     def get_patient(self, obj):
+#         patient = obj.appointment.patient
+#         return PatientBasicSerializer(patient).data
+
+#     def get_doctor(self, obj):
+#         doctor = obj.appointment.doctor
+#         return {
+#             "id": doctor.id,
+#             "name": doctor.name,
+#             "department": doctor.department.name if doctor.department else None
+#         }
