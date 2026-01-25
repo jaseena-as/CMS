@@ -40,7 +40,7 @@ const Medicines = () => {
 
   const handleCreate = async () => {
     if (!name || variants.length === 0) {
-      alert("Medicine name and at least one variant required");
+      toast.info("Medicine name and at least one variant required");
       return;
     }
 

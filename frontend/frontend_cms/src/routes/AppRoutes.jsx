@@ -77,56 +77,29 @@ const router = createBrowserRouter([
       },
 
       // // DOCTOR
-      // { path: "doctor", element: <DoctorLayout />,
-      //   children: [
-      //     { path: "dashboard", element: <DoctorDashboard /> },
-      //     { path: "profile", element: <MyProfile /> },
-      //     { path: "consultations", element: <DoctorConsultations /> },
-      //     { path: "appointments", element: <DoctorAppointments /> },
-      //     { path: "appointments/:appointmentId/consultation", element: <ConsultationPage /> },
-      //     { path: "consultations/consultation/:consultationId/prescription", element: <DoctorPrescription /> },
-      //     { path: "billing/:consultationId", element: <DoctorBilling /> },
-          
-
-
-      //   ]
-      // },
-
       {
-  path: "doctor",
-  element: <DoctorLayout />,
-  children: [
-    { path: "dashboard", element: <DoctorDashboard /> },
-    { path: "profile", element: <MyProfile /> },
+      path: "doctor",
+      element: <DoctorLayout />,
+      children: [
+        { path: "dashboard", element: <DoctorDashboard /> },
+        { path: "profile", element: <MyProfile /> },
 
-    // Appointments
-    { path: "appointments", element: <DoctorAppointments /> },
-    {
-      path: "appointments/:appointmentId/consultation",
-      element: <ConsultationPage />,
-    },
+        // Appointments
+        { path: "appointments", element: <DoctorAppointments /> },
+        { path: "appointments/:appointmentId/consultation", element: <ConsultationPage />,},
 
-    // Consultations list (already consulted)
-    { path: "consultations", element: <DoctorConsultations /> },
+        // Consultations list (already consulted)
+        { path: "consultations", element: <DoctorConsultations /> },
 
-    // Prescription
-    {
-      path: "consultations/:consultationId/prescription",
-      element: <DoctorPrescription />,
-    },
+        // Prescription
+        { path: "consultations/:consultationId/prescription", element: <DoctorPrescription />,},
 
-    // Billing
-    {
-      path: "billing/:consultationId",
-      element: <DoctorBilling />,
-    },
+        // Billing
+        { path: "billing/:consultationId", element: <DoctorBilling />,},
 
-    {
-      path: "consultation/:consultationId",
-      element: <ConsultationDetails />,
-    },
-  ],
-},
+        { path: "consultation/:consultationId", element: <ConsultationDetails />,},
+        ],
+      },
 
 
       

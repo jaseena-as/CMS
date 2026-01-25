@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getAllReceptionists } from "../../services/adminService";
+import { toast } from "react-toastify";
 
 const Receptionists = () => {
   const navigate = useNavigate();
@@ -16,7 +17,7 @@ const Receptionists = () => {
       const res = await getAllReceptionists();
       setReceptionists(res.data.data); // ✅ IMPORTANT
     } catch (err) {
-      alert("Failed to load receptionists");
+      toast.error("Failed to load receptionists");
     }
     setLoading(false);
   };

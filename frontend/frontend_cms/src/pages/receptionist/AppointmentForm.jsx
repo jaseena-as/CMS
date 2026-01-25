@@ -4,6 +4,7 @@ import {
   getAppointmentById,
   updateAppointment,
 } from "../../services/receptionistService";
+import { toast } from "react-toastify";
 
 const AppointmentForm = () => {
   const { id } = useParams();
@@ -36,7 +37,7 @@ const AppointmentForm = () => {
         notes: data.notes || "",
       });
     } catch {
-      alert("Failed to load appointment");
+      toast.error("Failed to load appointment");
     }
     setLoading(false);
   };
@@ -53,7 +54,7 @@ const AppointmentForm = () => {
       await updateAppointment(id, formData);
       navigate("/receptionist/appointments");
     } catch (err) {
-      alert(err.response?.data?.errors || "Update failed");
+      toast.error(err.response?.data?.errors || "Update failed");
     }
   };
 

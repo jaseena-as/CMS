@@ -5,6 +5,7 @@ import {
   updateDepartment,
   deleteDepartment,
 } from "../../services/departmentService";
+import { toast } from "react-toastify";
 
 const Department = () => {
   const [departments, setDepartments] = useState([]);
@@ -39,7 +40,7 @@ const Department = () => {
 
   /* ================= CREATE ================= */
   const handleCreate = async () => {
-    if (!newDept.name.trim()) return alert("Name is required");
+    if (!newDept.name.trim()) return toast.info("Name is required");
 
     try {
       await createDepartment(newDept);
@@ -47,7 +48,7 @@ const Department = () => {
       fetchDepartments();
     } catch (err) {
       console.error(err);
-      alert("Create failed");
+      toast.error("Create failed");
     }
   };
 
@@ -59,7 +60,7 @@ const Department = () => {
       fetchDepartments();
     } catch (err) {
       console.error(err);
-      alert("Update failed");
+      toast.error("Update failed");
     }
   };
 
@@ -71,7 +72,7 @@ const Department = () => {
       setDepartments(prev => prev.filter(d => d.id !== id));
     } catch (err) {
       console.error(err);
-      alert("Delete failed");
+      toast.error("Delete failed");
     }
   };
 

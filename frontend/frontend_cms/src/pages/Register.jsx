@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { registerUser } from "../services/adminService";
 import { useAuth } from "../context/AuthContext";
+import { toast } from "react-toastify";
 
 
 
@@ -31,7 +32,7 @@ const Register = () => {
 
   try {
     await registerUser(formData, auth.access);
-    alert("User registered successfully");
+    toast.success("User registered successfully");
     setFormData({
       email: "",
       password: "",
@@ -39,11 +40,11 @@ const Register = () => {
     });
   } catch (err) {
     console.error(err);
-    alert("Registration failed");
+    toast.error("Registration failed");
     if (err.response) {
       console.error("STATUS:", err.response.status);
       console.error("BACKEND RESPONSE:", err.response.data);
-      alert(JSON.stringify(err.response.data));
+      toast.error(JSON.stringify(err.response.data));
     } else {
       console.error("NO RESPONSE ERROR:", err);
     }

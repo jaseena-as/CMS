@@ -8,6 +8,7 @@ import {
 import { getPatients } from "../../services/adminService";
 import { getDoctorProfiles } from "../../services/adminService";
 import { formatDateDMY } from "../utils";
+import { toast } from "react-toastify";
 
 const ReceptionistAppointments = () => {
   const [appointments, setAppointments] = useState([]);
@@ -74,7 +75,7 @@ const showBackendErrors = (err) => {
   const data = err.response?.data;
 
   if (!data) {
-    alert("Something went wrong");
+    toast.error("Something went wrong");
     return;
   }
 
@@ -82,17 +83,17 @@ const showBackendErrors = (err) => {
   const errors = data.errors || data;
 
   if (typeof errors === "string") {
-    alert(errors);
+    toast.error(errors);
     return;
   }
 
   if (typeof errors === "object") {
     const messages = Object.values(errors).flat().join("\n");
-    alert(messages);
+    toast.error(messages);
     return;
   }
 
-  alert("Action failed");
+  toast.error("Action failed");
 };
 
 
@@ -102,10 +103,10 @@ const handleSubmit = async (e) => {
   try {
     if (editingId) {
       await updateAppointment(editingId, formData);
-      alert("Appointment updated successfully");
+      toast.success("Appointment updated successfully");
     } else {
       await createAppointment(formData);
-      alert("Appointment created successfully");
+      toast.success("Appointment created successfully");
     }
 
     resetForm();
@@ -123,7 +124,7 @@ const handleDelete = async (id) => {
 
   try {
     await deleteAppointment(id);
-    alert("Appointment cancelled");
+    toast.success("Appointment cancelled");
     fetchAppointments();
   } catch (err) {
     showBackendErrors(err);

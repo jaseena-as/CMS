@@ -77,7 +77,7 @@ urlpatterns = [
    
     path("doctor/dashboard-stats/",DoctorDashboardStatsAPIView.as_view()),
 
-    path("patients/<int:patient_id>/appointments/", PatientAppointmentsAPIView.as_view()),
+    path("patients/<int:patient_id>/appointments/", PatientAppointmentsHistoryAPIView.as_view()),
     
 
 

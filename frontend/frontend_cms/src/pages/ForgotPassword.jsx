@@ -172,6 +172,7 @@ import {
   verifyOtp,
   resetPassword,
 } from "../services/passwordService";
+import { toast } from "react-toastify";
 
 const ForgotPassword = () => {
   const [step, setStep] = useState(1);
@@ -191,7 +192,7 @@ const ForgotPassword = () => {
       await sendOtp(email);
       setStep(2);
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to send OTP");
+      toast.error(err.response?.data?.message || "Failed to send OTP");
     } finally {
       setLoading(false);
     }
@@ -205,7 +206,7 @@ const ForgotPassword = () => {
       await verifyOtp(email, otp);
       setStep(3);
     } catch (err) {
-      alert(err.response?.data?.message || "Invalid OTP");
+      toast.error(err.response?.data?.message || "Invalid OTP");
     } finally {
       setLoading(false);
     }
@@ -216,17 +217,17 @@ const ForgotPassword = () => {
     e.preventDefault();
 
     if (password !== confirm) {
-      alert("Passwords do not match");
+      toast.error("Passwords do not match");
       return;
     }
 
     setLoading(true);
     try {
       await resetPassword(email, otp, password);
-      alert("Password reset successful");
+      toast.success("Password reset successful");
       navigate("/");
     } catch (err) {
-      alert(err.response?.data?.message);
+      toast.error(err.response?.data?.message);
     } finally {
       setLoading(false);
     }

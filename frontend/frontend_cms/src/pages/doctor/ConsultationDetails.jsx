@@ -440,6 +440,7 @@ import {
   getBilling,          // 🔹 NEW
   updateBilling        // 🔹 NEW
 } from "../../services/doctorService";
+import { toast } from "react-toastify";
 
 const ConsultationDetails = () => {
   const { consultationId } = useParams();
@@ -515,9 +516,9 @@ const ConsultationDetails = () => {
       await updateConsultation(consultationId, form);
       await fetchConsultation();
       setIsEdit(false);
-      alert("Consultation updated successfully");
+      toast.success("Consultation updated successfully");
     } catch {
-      alert("Update failed");
+      toast.error("Update failed");
     } finally {
       setSaving(false);
     }
@@ -531,9 +532,9 @@ const ConsultationDetails = () => {
       });
       await fetchBilling();
       setShowBillingEdit(false);
-      alert("Billing updated successfully");
+      toast.success("Billing updated successfully");
     } catch {
-      alert("Billing update failed");
+      toast.error("Billing update failed");
     }
   };
 

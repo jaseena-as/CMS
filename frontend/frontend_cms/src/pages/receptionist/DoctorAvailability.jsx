@@ -6,6 +6,7 @@ import{
   updateDoctorAvailability,
   deleteDoctorAvailability,
 } from "../../services/receptionistService";
+import { toast } from "react-toastify";
 
 const DAYS = [
   { value: "SUN", label: "Sunday" },
@@ -77,10 +78,10 @@ export default function DoctorAvailability() {
     try {
       if (editingId) {
         await updateDoctorAvailability(editingId, form);
-        alert("Availability updated successfully");
+        toast.success("Availability updated successfully");
       } else {
         await createDoctorAvailability(form);
-        alert("Availability created successfully");
+        toast.success("Availability created successfully");
       }
       resetForm();
       fetchAll();

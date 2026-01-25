@@ -267,6 +267,8 @@ import {
   deleteDoctorProfile,
 } from "../../services/adminService";
 import { getDepartments } from "../../services/departmentService";
+import {formatDateDMY} from "../utils/";
+import { toast } from "react-toastify";
 
 const DoctorDetails = () => {
   const { id } = useParams();
@@ -294,7 +296,7 @@ const DoctorDetails = () => {
       setPreview(res.data.photo);
       setLoading(false);
     } catch {
-      alert("Failed to load doctor profile");
+      toast.error("Failed to load doctor profile");
       setLoading(false);
     }
   };
@@ -331,9 +333,9 @@ const DoctorDetails = () => {
 
       await updateDoctorProfile(id, fd);
       await fetchDoctor();
-      alert("Doctor profile updated successfully");
+      toast.success("Doctor profile updated successfully");
     } catch {
-      alert("Update failed");
+      toast.error("Update failed");
     }
     setUpdating(false);
   };
@@ -342,10 +344,10 @@ const DoctorDetails = () => {
     if (!window.confirm("Are you sure you want to delete this doctor?")) return;
     try {
       await deleteDoctorProfile(id);
-      alert("Doctor deleted");
+      toast.success("Doctor deleted");
       navigate("/admin/doctors");
     } catch {
-      alert("Delete failed");
+      toast.error("Delete failed");
     }
   };
 
@@ -417,7 +419,7 @@ const DoctorDetails = () => {
             />
             <ProfileItem label="Phone" value={doctor.phone} />
             <ProfileItem label="Address" value={doctor.address} />
-            <ProfileItem label="DOB" value={doctor.dob} />
+            <ProfileItem label="DOB" value={formatDateDMY(doctor.dob)} />
             <ProfileItem
               label="Available"
               value={doctor.is_available ? "Yes" : "No"}

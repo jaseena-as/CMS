@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getDashboardStats } from "../services/adminService";
+import {toastify} from react-toastify;
 
 const AdminDashboard = () => {
   const [stats, setStats] = useState(null);
@@ -13,7 +14,7 @@ const AdminDashboard = () => {
       const data = await getDashboardStats();
       setStats(data);
     } catch (err) {
-      alert("Failed to load dashboard stats");
+      toast.error("Failed to load dashboard stats");
     }
   };
 

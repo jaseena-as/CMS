@@ -237,6 +237,7 @@ import {
   getPatientAppointments,
 } from "../../services/adminService";
 import {formatDateDMY} from "../utils";
+import { toast } from "react-toastify";
 
 const PatientDetails = () => {
   const { id } = useParams();
@@ -265,7 +266,7 @@ const PatientDetails = () => {
       setPreview(res.data.photo);
       setLoading(false);
     } catch {
-      alert("Failed to load patient profile");
+      toast.error("Failed to load patient profile");
       setLoading(false);
     }
   };
@@ -304,9 +305,9 @@ const PatientDetails = () => {
 
       await updatePatientProfile(id, fd);
       await fetchPatient();
-      alert("Patient profile updated");
+      toast.success("Patient profile updated");
     } catch {
-      alert("Update failed");
+      toast.error("Update failed");
     }
     setUpdating(false);
   };

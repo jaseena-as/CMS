@@ -230,6 +230,8 @@ import {
   updateReceptionistProfile,
   deleteReceptionistProfile,
 } from "../../services/adminService";
+import { formatDateDMY } from "../utils"
+import { toast } from "react-toastify";
 
 const ReceptionistDetails = () => {
   const { id } = useParams();
@@ -254,7 +256,7 @@ const ReceptionistDetails = () => {
       setFormData(res.data.data);
       setPreview(res.data.data.photo);
     } catch {
-      alert("Failed to load receptionist");
+      toast.success("Failed to load receptionist");
     }
     setLoading(false);
   };
@@ -287,9 +289,9 @@ const ReceptionistDetails = () => {
       await updateReceptionistProfile(id, fd);
       await fetchReceptionist();
 
-      alert("Receptionist updated successfully");
+      toast.success("Receptionist updated successfully");
     } catch {
-      alert("Update failed");
+      toast.error("Update failed");
     }
     setUpdating(false);
   };
@@ -298,10 +300,10 @@ const ReceptionistDetails = () => {
     if (!window.confirm("Delete this receptionist?")) return;
     try {
       await deleteReceptionistProfile(id);
-      alert("Receptionist deleted");
+      toast.success("Receptionist deleted");
       navigate("/admin/receptionists");
     } catch {
-      alert("Delete failed");
+      toast.error("Delete failed");
     }
   };
 
@@ -360,7 +362,7 @@ const ReceptionistDetails = () => {
             <ProfileItem label="Phone" value={receptionist.phone} />
             <ProfileItem label="Shift" value={receptionist.shift} />
             <ProfileItem label="Address" value={receptionist.address} />
-            <ProfileItem label="DOB" value={receptionist.dob} />
+            <ProfileItem label="DOB" value={formatDateDMY(receptionist.dob)} />
           </div>
         </div>
 

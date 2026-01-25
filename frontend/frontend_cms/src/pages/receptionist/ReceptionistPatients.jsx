@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getPatients } from "../../services/adminService";
+import { toast } from "react-toastify";
 
 
 
@@ -19,7 +20,7 @@ const Patients = () => {
       setPatients(data);
     } catch (err) {
       console.error(err);
-      alert("Failed to load patients");
+      toast.error("Failed to load patients");
     }
     setLoading(false);
   };

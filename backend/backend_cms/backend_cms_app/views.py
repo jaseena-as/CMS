@@ -1569,7 +1569,6 @@ class PatientAppointmentsAPIView(APIView):
             appointments = (
                 Appointment.objects
                 .filter(patient=patient, is_active=True)
-                .select_related('doctor', 'doctor__department')
                 .order_by('-appointment_date', '-appointment_time')
             )
 
@@ -1599,6 +1598,55 @@ class PatientAppointmentsAPIView(APIView):
 
         except Exception as e:
             return error_response(errors=str(e))
+
+
+
+
+# class PatientAppointmentsAPIView(APIView):
+#     permission_classes = [IsAuthenticated]
+
+#     def get(self, request):
+#         try:
+#             # Ensure logged-in user is patient
+#             if request.user.role != "PATIENT":
+#                 return Response({
+        #             "success": False,
+        #             "message": "Only patients can view appointments"
+        #         }, status=403)
+
+        #     patient = request.user.patient_profile
+
+        #     appointments = (
+        #         Appointment.objects
+        #         .filter(patient=patient, is_active=True)
+        #         .select_related("doctor", "doctor__department")
+        #         .order_by("-appointment_date", "-appointment_time")
+        #     )
+
+        #     data = []
+        #     for appt in appointments:
+        #         data.append({
+        #             "appointment_id": appt.id,
+        #             "date": appt.appointment_date.strftime("%d-%m-%Y"),
+        #             "time": appt.appointment_time.strftime("%H:%M"),
+        #             "status": appt.status,
+        #             "doctor_name": appt.doctor.name,
+        #             "doctor_specialization": appt.doctor.specialization,
+        #             "department": appt.doctor.department.name if appt.doctor.department else None,
+        #             "has_consultation": hasattr(appt, "consultation"),
+        #         })
+
+        #     return Response({
+        #         "success": True,
+        #         "appointments": data
+        #     })
+
+        # except PatientProfile.DoesNotExist:
+        #     return Response({
+        #         "success": False,
+        #         "message": "Patient profile not found"
+        #     }, status=404)
+
 
 
 class PatientDashboardAPIView(APIView):
@@ -1835,7 +1883,7 @@ class DoctorDashboardStatsAPIView(APIView):
 
 
 
-class PatientAppointmentsAPIView(APIView):
+class PatientAppointmentsHistoryAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, patient_id):

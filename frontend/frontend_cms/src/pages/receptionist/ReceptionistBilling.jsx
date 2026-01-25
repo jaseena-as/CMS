@@ -121,6 +121,7 @@ import {
   updateBillingStatus,
   deleteBilling, // ✅ assumed existing service
 } from "../../services/adminService";
+import { toast } from "react-toastify";
 
 const ReceptionistBilling = () => {
   const [billings, setBillings] = useState([]);
@@ -133,7 +134,7 @@ const ReceptionistBilling = () => {
       setBillings(res);
     } catch (err) {
       console.error(err);
-      alert("Failed to load billings");
+      toast.error("Failed to load billings");
     } finally {
       setLoading(false);
     }
@@ -149,7 +150,7 @@ const ReceptionistBilling = () => {
       await updateBillingStatus(consultationId, "PAID");
       fetchBillings();
     } catch (err) {
-      alert(err.response?.data?.message || "Unable to update billing status");
+      toast.error(err.response?.data?.message || "Unable to update billing status");
     }
   };
 
@@ -159,7 +160,7 @@ const ReceptionistBilling = () => {
       await deleteBilling(billingId);
       fetchBillings();
     } catch (err) {
-      alert("Failed to delete billing");
+      toast.success("Failed to delete billing");
     }
   };
 

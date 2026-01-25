@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getAllBillings } from "../../services/adminService";
+import { toast } from "react-toastify";
 
 const Billing = () => {
   const [billings, setBillings] = useState([]);
@@ -14,7 +15,7 @@ const Billing = () => {
       const data = await getAllBillings();
       setBillings(data || []);
     } catch (err) {
-      alert("Failed to load billings");
+      toast.error("Failed to load billings");
     } finally {
       setLoading(false);
     }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getMedicine, updateMedicine } from "../../services/adminService";
+import { toast } from "react-toastify";
 
 const MedicineDetails = () => {
   const { id } = useParams();
@@ -37,7 +38,7 @@ const MedicineDetails = () => {
     });
 
     fetchMedicine();
-    alert("Medicine updated");
+    toast.success("Medicine updated");
   };
 
   if (loading) return <p className="p-6">Loading medicine...</p>;

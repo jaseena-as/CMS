@@ -5,6 +5,7 @@ import {
   updateMedicalTest,
   deleteMedicalTest,
 } from "../../services/medicalTestService";
+import { toast } from "react-toastify";
 
 const MedicalTests = () => {
   const [tests, setTests] = useState([]);
@@ -41,7 +42,7 @@ const MedicalTests = () => {
 
   /* ================= CREATE ================= */
   const handleCreate = async () => {
-    if (!newTest.name.trim()) return alert("Name is required");
+    if (!newTest.name.trim()) return toast.info("Name is required");
 
     try {
       await createMedicalTest({
@@ -52,7 +53,7 @@ const MedicalTests = () => {
       fetchTests();
     } catch (err) {
       console.error(err);
-      alert("Create failed");
+      toast.error("Create failed");
     }
   };
 
@@ -67,7 +68,7 @@ const MedicalTests = () => {
       fetchTests();
     } catch (err) {
       console.error(err);
-      alert("Update failed");
+      toast.error("Update failed");
     }
   };
 
@@ -79,7 +80,7 @@ const MedicalTests = () => {
       setTests(prev => prev.filter(t => t.id !== id));
     } catch (err) {
       console.error(err);
-      alert("Delete failed");
+      toast.error("Delete failed");
     }
   };
 

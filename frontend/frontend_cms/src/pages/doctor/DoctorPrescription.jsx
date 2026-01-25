@@ -7,6 +7,7 @@ import {
   updatePrescription,
   getMedicalTests, // 🔹 fetch medical tests API
 } from "../../services/doctorService";
+import { toast } from "react-toastify";
 
 const DoctorPrescription = () => {
   const { consultationId } = useParams();
@@ -93,10 +94,10 @@ const DoctorPrescription = () => {
     try {
       if (isEdit) {
         await updatePrescription(consultationId, { items });
-        alert("Prescription updated successfully!");
+        toast.success("Prescription updated successfully!");
       } else {
         await savePrescription(consultationId, { items });
-        alert("Prescription saved successfully");
+        toast.success("Prescription saved successfully");
       }
 
       // Navigate to billing
@@ -104,7 +105,7 @@ const DoctorPrescription = () => {
     } catch (err) {
       console.error("Save/Update error", err);
       const message = err.response?.data?.detail || "Failed to save prescription";
-      alert(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }

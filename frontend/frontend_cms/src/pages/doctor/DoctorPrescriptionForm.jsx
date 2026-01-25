@@ -6,6 +6,7 @@ import {
   updatePrescription,
   getMedicalTests,
 } from "../../services/doctorService";
+import { toast } from "react-toastify";
 
 const DoctorPrescriptionForm = ({
   consultationId,
@@ -74,15 +75,15 @@ const DoctorPrescriptionForm = ({
     try {
       if (isEdit) {
         await updatePrescription(consultationId, { items });
-        alert("Prescription updated successfully");
+        toast.success("Prescription updated successfully");
       } else {
         await savePrescription(consultationId, { items });
-        alert("Prescription saved successfully");
+        toast.success("Prescription saved successfully");
       }
 
       onSuccess && onSuccess(); // 🔑 notify parent
     } catch (err) {
-      alert("Failed to save prescription");
+      toast.error("Failed to save prescription");
     } finally {
       setLoading(false);
     }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getMyProfile } from "../services/adminService";
+import { toast } from "react-toastify";
 
 const MyProfile = () => {
   const [profile, setProfile] = useState(null);
@@ -14,7 +15,7 @@ const MyProfile = () => {
       const data = await getMyProfile();
       setProfile(data);
     } catch (err) {
-      alert("Failed to load profile");
+      toast.error("Failed to load profile");
     }
     setLoading(false);
   };
