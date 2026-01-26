@@ -64,6 +64,7 @@
 
 import { useEffect, useState } from "react";
 import { getPatientPrescriptions } from "../../services/patientService";
+import {formatDateDMY} from "../utils";
 
 const PatientPrescriptions = () => {
   const [prescriptions, setPrescriptions] = useState([]);
@@ -114,7 +115,7 @@ const PatientPrescriptions = () => {
                   Dr. {pres.doctor_name}
                 </p>
                 <p className="text-sm text-gray-500">
-                  {pres.doctor_specialization} • {pres.consultation_date}
+                  {pres.doctor_specialization} • {formatDateDMY(pres.consultation_date)}
                 </p>
               </div>
 

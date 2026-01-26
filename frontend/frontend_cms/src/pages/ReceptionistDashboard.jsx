@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getReceptionistDashboardStats } from "../services/receptionistService";
-import { toast } from react-toastify
+import { toast } from "react-toastify"
 
 const ReceptionistDashboard = () => {
   const [stats, setStats] = useState(null);

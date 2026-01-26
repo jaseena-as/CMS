@@ -57,6 +57,8 @@ export const AuthProvider = ({ children }) => {
       role: null,
       email: null,
     });
+  
+
    
   };
 

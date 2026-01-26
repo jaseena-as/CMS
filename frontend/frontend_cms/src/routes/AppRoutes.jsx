@@ -46,6 +46,8 @@ import ReceptionistPatientDetails from "../pages/receptionist/ReceptionistPatien
 import RegisterPatient from "../pages/receptionist/RegisterPatient";
 import ReceptionistBilling from "../pages/receptionist/ReceptionistBilling";
 
+import ProtectedRoute from "./ProtectedRoute";
+
 
 
 const router = createBrowserRouter([
@@ -56,80 +58,154 @@ const router = createBrowserRouter([
       { path: "forgot-password", element: <ForgotPassword /> },
 
       // ADMIN
-      { path: "admin", element: <AdminLayout />,
-        children: [
-          { path: "dashboard", element: <AdminDashboard /> },
-          { path: "users", element: <AllUsers /> },
-          { path: "doctors", element: <Doctors /> },
-          { path: "doctors/:id", element: <DoctorDetails />,},
-          { path: "receptionists", element: <Receptionists /> },
-          { path: "receptionists/:id", element: <ReceptionistsDetails /> },
-          { path: "patients", element: <Patients /> },
-          { path: "patients/:id", element: <PatientDetails /> },
-          { path: "appointments", element: <Appointments /> },
-          { path: "billing", element: <Billing /> },
-          { path: "medicines", element: <Medicines /> },
-          { path: "medicines/:id", element: <MedicineDetails /> },
-          { path: "tests", element: <MedicalTests /> },
-          { path: "register", element: <Register /> },
-          { path: "departments", element: <Departments /> },
-        ]
-      },
+      // { path: "admin", element: <AdminLayout />,
+      //   children: [
+      //     { path: "dashboard", element: <AdminDashboard /> },
+      //     { path: "users", element: <AllUsers /> },
+      //     { path: "doctors", element: <Doctors /> },
+      //     { path: "doctors/:id", element: <DoctorDetails />,},
+      //     { path: "receptionists", element: <Receptionists /> },
+      //     { path: "receptionists/:id", element: <ReceptionistsDetails /> },
+      //     { path: "patients", element: <Patients /> },
+      //     { path: "patients/:id", element: <PatientDetails /> },
+      //     { path: "appointments", element: <Appointments /> },
+      //     { path: "billing", element: <Billing /> },
+      //     { path: "medicines", element: <Medicines /> },
+      //     { path: "medicines/:id", element: <MedicineDetails /> },
+      //     { path: "tests", element: <MedicalTests /> },
+      //     { path: "register", element: <Register /> },
+      //     { path: "departments", element: <Departments /> },
+      //   ]
+      // },
+
+      {
+  element: <ProtectedRoute allowedRoles={["ADMIN"]} />,
+  children: [
+    {
+      path: "admin",
+      element: <AdminLayout />,
+      children: [
+        { path: "dashboard", element: <AdminDashboard /> },
+        { path: "users", element: <AllUsers /> },
+        { path: "doctors", element: <Doctors /> },
+        { path: "doctors/:id", element: <DoctorDetails /> },
+        { path: "receptionists", element: <Receptionists /> },
+        { path: "receptionists/:id", element: <ReceptionistsDetails /> },
+        { path: "patients", element: <Patients /> },
+        { path: "patients/:id", element: <PatientDetails /> },
+        { path: "appointments", element: <Appointments /> },
+        { path: "billing", element: <Billing /> },
+        { path: "medicines", element: <Medicines /> },
+        { path: "medicines/:id", element: <MedicineDetails /> },
+        { path: "tests", element: <MedicalTests /> },
+        { path: "register", element: <Register /> },
+        { path: "departments", element: <Departments /> },
+      ],
+    },
+  ],
+},
+
 
       // // DOCTOR
+      // {
+      // path: "doctor",
+      // element: <DoctorLayout />,
+      // children: [
+      //   { path: "dashboard", element: <DoctorDashboard /> },
+      //   { path: "profile", element: <MyProfile /> },
+
+      //   // Appointments
+      //   { path: "appointments", element: <DoctorAppointments /> },
+      //   { path: "appointments/:appointmentId/consultation", element: <ConsultationPage />,},
+
+      //   // Consultations list (already consulted)
+      //   { path: "consultations", element: <DoctorConsultations /> },
+
+      //   // Prescription
+      //   { path: "consultations/:consultationId/prescription", element: <DoctorPrescription />,},
+
+      //   // Billing
+      //   { path: "billing/:consultationId", element: <DoctorBilling />,},
+
+      //   { path: "consultation/:consultationId", element: <ConsultationDetails />,},
+      //   ],
+      // },
+
       {
+  element: <ProtectedRoute allowedRoles={["DOCTOR"]} />,
+  children: [
+    {
       path: "doctor",
       element: <DoctorLayout />,
       children: [
         { path: "dashboard", element: <DoctorDashboard /> },
         { path: "profile", element: <MyProfile /> },
-
-        // Appointments
         { path: "appointments", element: <DoctorAppointments /> },
-        { path: "appointments/:appointmentId/consultation", element: <ConsultationPage />,},
-
-        // Consultations list (already consulted)
+        { path: "appointments/:appointmentId/consultation", element: <ConsultationPage /> },
         { path: "consultations", element: <DoctorConsultations /> },
+        { path: "consultations/:consultationId/prescription", element: <DoctorPrescription /> },
+        { path: "billing/:consultationId", element: <DoctorBilling /> },
+        { path: "consultation/:consultationId", element: <ConsultationDetails /> },
+      ],
+    },
+  ],
+},
 
-        // Prescription
-        { path: "consultations/:consultationId/prescription", element: <DoctorPrescription />,},
-
-        // Billing
-        { path: "billing/:consultationId", element: <DoctorBilling />,},
-
-        { path: "consultation/:consultationId", element: <ConsultationDetails />,},
-        ],
-      },
 
 
       
-      { path: "patient", element: <PatientLayout />,
-        children: [
-          { path: "dashboard", element: <PatientDashboard /> },
-          { path: "profile", element: <MyProfile /> },
-          { path: "prescriptions", element: <PatientPrescription /> },
-          { path: "appointments", element: <PatientAppointments /> },
-        ]
-      },
+      // { path: "patient", element: <PatientLayout />,
+      //   children: [
+      //     { path: "dashboard", element: <PatientDashboard /> },
+      //     { path: "profile", element: <MyProfile /> },
+      //     { path: "prescriptions", element: <PatientPrescription /> },
+      //     { path: "appointments", element: <PatientAppointments /> },
+      //   ]
+      // },
 
-      { path: "receptionist", element: <ReceptionistLayout />,
-        children: [
-          { path: "dashboard", element: <ReceptionistDashboard /> },
-          { path: "profile", element: <MyProfile /> },
-          // { path: "consultations", element: <Consultations /> },
-          { path: "appointments", element: <ReceptionistAppointments /> },
-          { path: "appointments/:id/edit", element: <AppointmentForm />},
-          { path: "doctor-schedules", element: <DoctorAvailability/>},
-          { path: "patients", element: <ReceptionistPatients/>},
-          { path: "patients/:id", element: <ReceptionistPatientDetails/>},
-          { path: "register", element: <RegisterPatient/>},
-          { path: "medicines", element: <Medicines /> },
-          { path: "medicines/:id", element: <MedicineDetails /> },
-          { path: "tests", element: <MedicalTests /> },
-          { path: "billing", element: <ReceptionistBilling /> },
-          
-        ]
-      },
+
+      {
+  element: <ProtectedRoute allowedRoles={["PATIENT"]} />,
+  children: [
+    {
+      path: "patient",
+      element: <PatientLayout />,
+      children: [
+        { path: "dashboard", element: <PatientDashboard /> },
+        { path: "profile", element: <MyProfile /> },
+        { path: "prescriptions", element: <PatientPrescription /> },
+        { path: "appointments", element: <PatientAppointments /> },
+      ],
+    },
+  ],
+},
+
+
+      // 
+      {
+  element: <ProtectedRoute allowedRoles={["RECEPTIONIST"]} />,
+  children: [
+    {
+      path: "receptionist",
+      element: <ReceptionistLayout />,
+      children: [
+        { path: "dashboard", element: <ReceptionistDashboard /> },
+        { path: "profile", element: <MyProfile /> },
+        { path: "appointments", element: <ReceptionistAppointments /> },
+        { path: "appointments/:id/edit", element: <AppointmentForm /> },
+        { path: "doctor-schedules", element: <DoctorAvailability /> },
+        { path: "patients", element: <ReceptionistPatients /> },
+        { path: "patients/:id", element: <ReceptionistPatientDetails /> },
+        { path: "register", element: <RegisterPatient /> },
+        { path: "medicines", element: <Medicines /> },
+        { path: "medicines/:id", element: <MedicineDetails /> },
+        { path: "tests", element: <MedicalTests /> },
+        { path: "billing", element: <ReceptionistBilling /> },
+      ],
+    },
+  ],
+},
+
 
       
     ]

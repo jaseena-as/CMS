@@ -52,6 +52,7 @@
 
 import { useEffect, useState } from "react";
 import { getPatientAppointments } from "../../services/patientService";
+import {formatDateDMY} from "../utils";
 
 const PatientAppointments = () => {
   const [appointments, setAppointments] = useState([]);
@@ -98,7 +99,7 @@ const PatientAppointments = () => {
             >
               <div className="flex justify-between items-center mb-3">
                 <p className="text-lg font-medium text-gray-700">
-                  {appt.date} • {appt.time}
+                  {formatDateDMY(appt.date)} • {appt.time}
                 </p>
                 <span
                   className={`px-3 py-1 text-sm rounded-full ${

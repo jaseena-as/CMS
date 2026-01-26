@@ -6,6 +6,7 @@ import {
   CalendarCheck,
   ClipboardList,
   User,
+  CircleUser,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
@@ -48,6 +49,20 @@ const PatientLayout = () => {
             <User size={20} />
             {open && <span>Dashboard</span>}
           </NavLink>
+
+          <NavLink
+            to="profile"
+            className={({ isActive }) =>
+              `flex items-center gap-3 px-3 py-2 rounded-md hover:bg-blue-800 ${
+                isActive ? "bg-blue-800" : ""
+              }`
+            }
+          >
+            <CircleUser size={20} />
+            {open && <span>My Profile</span>}
+          </NavLink>
+
+          
 
           <NavLink
             to="/patient/appointments"

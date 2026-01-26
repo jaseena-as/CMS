@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getMyProfile } from "../services/adminService";
 import { toast } from "react-toastify";
+import { formatDateDMY } from "./utils"
 
 const MyProfile = () => {
   const [profile, setProfile] = useState(null);
@@ -52,7 +53,7 @@ const MyProfile = () => {
         {"name" in profile && <ProfileItem label="Name" value={profile.name} />}
         {"phone" in profile && <ProfileItem label="Phone" value={profile.phone} />}
         {"address" in profile && <ProfileItem label="Address" value={profile.address} />}
-        {"dob" in profile && <ProfileItem label="DOB" value={profile.dob} />}
+        {"dob" in profile && <ProfileItem label="DOB" value={formatDateDMY(profile.dob)} />}
         {"age" in profile && <ProfileItem label="Age" value={profile.age} />}
         {"gender" in profile && <ProfileItem label="Gender" value={profile.gender} />}
 
