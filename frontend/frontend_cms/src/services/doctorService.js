@@ -5,12 +5,12 @@ import api from "./api";
 =========================== */
 
 // Pending appointments (no consultation yet)
-export const getPendingAppointments = () =>
-  api.get("/doctor/appointments/pending/");
+export const getPendingAppointments = (search = "") =>
+  api.get(`/doctor/appointments/pending/?search=${search}`);
 
 // Appointments already consulted
-export const getConsultedAppointments = () =>
-   api.get("/doctor/consultations/");
+export const getConsultedAppointments = (search = "") =>
+   api.get(`/doctor/consultations/?search=${search}`);
 
 
 /* ===========================
@@ -22,8 +22,8 @@ export const startConsultation = (appointmentId, data) =>
   api.post(`/consultation/${appointmentId}/`, data);
 
 // Getconsultation
-export const getConsultation = (consultationId) =>
-  api.get(`/consultation/${consultationId}/`);
+export const getConsultation = (appointmentId) =>
+  api.get(`/consultation/${appointmentId}/`);
 
 
 // Update consultation

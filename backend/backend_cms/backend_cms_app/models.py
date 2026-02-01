@@ -95,6 +95,7 @@ class DoctorProfile(TimeStampModel):
     photo = models.ImageField(upload_to='doctors/', null=True, blank=True)
     is_available = models.BooleanField(default=True)
     slug = models.SlugField(unique=True, blank=True)  # <-- auto slug
+    consultation_fee = models.PositiveIntegerField(default=300)
     
 
     def save(self, *args, **kwargs):

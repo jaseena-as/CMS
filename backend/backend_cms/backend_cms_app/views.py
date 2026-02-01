@@ -23,6 +23,7 @@ from django.shortcuts import get_object_or_404
 from django.db.models import Q
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from datetime import date
+from django.utils import timezone
 
 class RegisterView(APIView):
     permission_classes = [IsAuthenticated]  # Only logged-in users can register
@@ -60,9 +61,13 @@ class RegisterView(APIView):
 
             new_user = serializer.save()
 
+            doctor_profile = None
+            receptionist_profile = None
+            patient_profile = None
+
             # Create profile automatically
             if new_user.role == "DOCTOR":
-                DoctorProfile.objects.create(user=new_user)
+                doctor_profile = DoctorProfile.objects.create(user=new_user)
             elif new_user.role == "RECEPTIONIST":
                 ReceptionistProfile.objects.create(user=new_user)
             elif new_user.role == "PATIENT":
@@ -73,6 +78,11 @@ class RegisterView(APIView):
                 "message": "User registered successfully",
                 "role": new_user.role,
                 "email": new_user.email,
+                "user_id": new_user.id,
+                "doctor_id": doctor_profile.id,
+                # "receptionist_id": receptionist_profile.id,
+                # "patient_id":patient_profile.id,
+                
             }, status=status.HTTP_201_CREATED)
 
         except Exception as e:
@@ -323,26 +333,44 @@ class DepartmentAPIView(APIView):
             return error_response(errors=str(e))
 
     def get(self, request):
+        # try:
+        #     search = request.query_params.get('search')
+        #     department = Department.objects.filter(is_active=True)
+
+        #     if search:
+        #         department = Department.objects.filter(Q(name__icontains=search) | Q(description__icontains=search))
+        #     else:
+        #         department = Department.objects.filter(is_active=True).order_by('-id')
+            
+        #     return paginate_queryset(request, department, DepartmentSerializer)
+            
+        #     # return Response({
+        #     #     "success": True,
+        #     #     "message": "Department fetched successfully",
+        #     #     "data": serializer.data
+        #     # },status=status.HTTP_200_OK)
+        
+        # except Exception as e:
+        #     return error_response(errors=str(e))
+
         try:
-            # search = request.query_params.get('search')
+            search = request.query_params.get('search')
+
             department = Department.objects.filter(is_active=True)
 
-            # if search:
-            #     department = Department.objects.filter(Q(name__icontains=search) | Q(description__icontains=search))
-            # else:
-            #     department = Department.objects.filter(is_active=True).order_by('-id')
-            
+            if search:
+                department = department.filter(
+                    Q(name__icontains=search) |
+                    Q(description__icontains=search)
+                )
+
+            department = department.order_by('-id')
+
             return paginate_queryset(request, department, DepartmentSerializer)
-            
-            # return Response({
-            #     "success": True,
-            #     "message": "Department fetched successfully",
-            #     "data": serializer.data
-            # },status=status.HTTP_200_OK)
-        
+
         except Exception as e:
             return error_response(errors=str(e))
-        
+            
     def put(self, request, id):
         try:
             department = Department.objects.get(id=id)
@@ -395,9 +423,23 @@ class DoctorProfileAPIView(APIView):
                     "data": serializer.data
                 },status=status.HTTP_200_OK)
             else:
+                
+                # serializer = DoctorProfileSerializer(profile, many=True)
+                
+                search = request.query_params.get('search')
+
                 profile = DoctorProfile.objects.filter(is_available=True)
-                serializer = DoctorProfileSerializer(profile, many=True)
+
+                if search:
+                    profile = profile.filter(
+                        Q(name__icontains=search) |
+                        Q(specialization__icontains=search)
+                    )
+
+                profile = profile.order_by('-id')
                 return paginate_queryset(request, profile, DoctorProfileSerializer)
+
+
             
         except Exception as e:
             return error_response(errors=str(e))
@@ -442,8 +484,23 @@ class AllUsersAPIView(APIView):
     def get(self, request):
         try:
             # search = request.query_params.get('search')
+            
+            # serializer = UserSerializer(user, many=True)
+
+            search = request.query_params.get('search')
+
             user = User.objects.filter(is_active=True)
-            serializer = UserSerializer(user, many=True)
+
+            if search:
+                user = user.filter(
+                    Q(email__icontains=search) |
+                    Q(role__icontains=search) |
+                    Q(id__icontains=search) 
+                )
+
+            user = user.order_by('-id')
+            return paginate_queryset(request, user, UserSerializer)
+
             
             return Response({
                 "success": True,
@@ -473,9 +530,18 @@ class PatientProfileAPIView(APIView):
                     "data": serializer.data
                 },status=status.HTTP_200_OK)
             else:
+                search = request.query_params.get('search')
+
                 profile = PatientProfile.objects.filter(is_active=True)
-                serializer = PatientProfileSerializer(profile, many=True)
+
+                if search:
+                    profile = profile.filter(
+                        Q(name__icontains=search) 
+                    )
+
+                profile = profile.order_by('-id')
                 return paginate_queryset(request, profile, PatientProfileSerializer)
+
             
         except Exception as e:
             return error_response(errors=str(e))
@@ -529,10 +595,20 @@ class ReceptionistProfileAPIView(APIView):
                     "message": "Receptionist's Profile details fetched successfully",
                     "data": serializer.data
                 },status=status.HTTP_200_OK)
+            
             else:
+                search = request.query_params.get('search')
+
                 profile = ReceptionistProfile.objects.filter(is_active=True)
-                serializer = ReceptionistProfileSerializer(profile, many=True)
+
+                if search:
+                    profile = profile.filter(
+                        Q(name__icontains=search) 
+                    )
+
+                profile = profile.order_by('-id')
                 return paginate_queryset(request, profile, ReceptionistProfileSerializer)
+
             
         except Exception as e:
             return error_response(errors=str(e))
@@ -591,14 +667,26 @@ class MedicalTestAPIView(APIView):
             return error_response(errors=str(e))
 
     def get(self, request):
+
         try:
-            
+            search = request.query_params.get('search')
+
             test = MedicalTest.objects.filter(is_active=True)
+
+            if search:
+                test = test.filter(
+                    Q(name__icontains=search) |
+                    Q(description__icontains=search)
+                )
+
+            test = test.order_by('-id')
+
             return paginate_queryset(request, test, MedicalTestSerializer)
-            
-            
+
         except Exception as e:
             return error_response(errors=str(e))
+
+        
         
     def put(self, request, id):
         try:
@@ -648,15 +736,23 @@ class MedicineAPIView(APIView):
                 serializer = MedicineSerializer(medicine)
                 return Response({
                 "success": True,
-                "message": "Medicines fetched successfully",
+                "message": "Medicine fetched successfully",
                 "data": serializer.data
             }, status=status.HTTP_200_OK)
-            else:
-                medicines = Medicine.objects.prefetch_related("variants").filter(is_active=True)
-                serializer = MedicineSerializer(medicines, many=True)
-                return paginate_queryset(request, medicines, MedicineSerializer)
 
-            
+            else:
+                search = request.query_params.get('search')
+
+                medicines = Medicine.objects.prefetch_related("variants").filter(is_active=True)
+
+                if search:
+                    medicines = medicines.filter(
+                        Q(name__icontains=search) |
+                        Q(description__icontains=search)
+                    )
+
+                medicines = medicines.order_by('-id')
+                return paginate_queryset(request, medicines, MedicineSerializer)
 
         except Exception as e:
             return error_response(errors=str(e))
@@ -794,13 +890,24 @@ class DoctorAvailabilityAPIView(APIView):
                 availability = get_object_or_404(qs, id=id)
                 serializer = DoctorAvailabilitySerializer(availability)
             else:
-                serializer = DoctorAvailabilitySerializer(qs, many=True)
+                # serializer = DoctorAvailabilitySerializer(qs, many=True)
+                search = request.query_params.get("search")
+
+               
+                if search:
+                    qs = qs.filter(
+                        Q(day__icontains=search) |
+                        Q(doctor__name__icontains=search) )
+
+                qs = qs.order_by("-id")
+
+                return paginate_queryset(request, qs, DoctorAvailabilitySerializer)
 
             return Response({
-                "success": True,
-                "data": serializer.data
+            "success": True,
+            "data": serializer.data
             }, status=status.HTTP_200_OK)
-        
+    
         except Exception as e:
             return error_response(errors=str(e))
 
@@ -871,7 +978,20 @@ class AppointmentAPIView(APIView):
                 appointment = get_object_or_404(qs, id=id)
                 serializer = AppointmentSerializer(appointment)
             else:
-                serializer = AppointmentSerializer(qs, many=True)
+                # serializer = AppointmentSerializer(qs, many=True)
+                search = request.query_params.get("search")
+
+               
+                if search:
+                    qs = qs.filter(
+                        Q(appointment_date__icontains=search) |
+                        Q(doctor__name__icontains=search)|
+                        Q(patient__name__icontains=search) )
+
+                qs = qs.order_by("-id")
+
+                return paginate_queryset(request, qs, AppointmentSerializer)
+
 
             return Response({
                 "success": True,
@@ -1096,14 +1216,30 @@ class PrescriptionAPIView(APIView):
                     status=status.HTTP_403_FORBIDDEN
                 )
             #  Prevent duplicate prescription
-            if hasattr(consultation, 'prescription'):
+            # if hasattr(consultation, 'prescription'):
+            #     return Response(
+            #         {"detail": "Prescription already exists"},
+            #         status=status.HTTP_400_BAD_REQUEST
+            #     )
+            # serializer = PrescriptionSerializer(data=request.data)
+            # serializer.is_valid(raise_exception=True)
+            # prescription = serializer.save(consultation=consultation)
+            # # handle_billing_for_prescription(consultation)
+            # create_or_update_billing_for_consultation(consultation)
+            if Prescription.objects.filter(
+            consultation=consultation,
+            is_active=True
+            ).exists():
                 return Response(
                     {"detail": "Prescription already exists"},
                     status=status.HTTP_400_BAD_REQUEST
                 )
+
             serializer = PrescriptionSerializer(data=request.data)
             serializer.is_valid(raise_exception=True)
             serializer.save(consultation=consultation)
+
+            create_or_update_billing_for_consultation(consultation)
             return Response(
                 {
                     "success": True,
@@ -1140,6 +1276,8 @@ class PrescriptionAPIView(APIView):
             )
             serializer.is_valid(raise_exception=True)
             serializer.save()
+
+            create_or_update_billing_for_consultation(prescription.consultation)
 
             
 
@@ -1209,149 +1347,65 @@ class BillingAPIView(APIView):
             return error_response(errors=str(e))
 
 
-    def post(self, request, consultation_id):
-        try:
-            consultation = get_object_or_404(
-                Consultation,
-                id=consultation_id,
-                is_active=True
-            )
-
-            # ❌ Prevent duplicate billing
-            if hasattr(consultation, 'billing'):
-                return Response({
-                    "success": False,
-                    "message": "Billing already exists"
-                }, status=status.HTTP_400_BAD_REQUEST)
-
-            # ✅ Prescription must exist
-            if not hasattr(consultation, 'prescription'):
-                return Response({
-                    "success": False,
-                    "message": "Create prescription before billing"
-                }, status=status.HTTP_400_BAD_REQUEST)
-
-            serializer = BillingSerializer(data=request.data)
-            if serializer.is_valid():
-
-                prescription = consultation.prescription
-                medicine_charges, test_charges = calculate_prescription_charges(prescription)
-
-                appointment = consultation.appointment
-
-                billing = Billing.objects.create(
-                    consultation=consultation,
-                    patient=appointment.patient,
-                    doctor=appointment.doctor,
-                    consultation_fee=serializer.validated_data['consultation_fee'],
-                    medicine_charges=medicine_charges,
-                    test_charges=test_charges
-                )
-
-                return Response({
-                    "success": True,
-                    "message": "Billing created successfully",
-                    "data": {
-                        "consultation_fee": billing.consultation_fee,
-                        "medicine_charges": billing.medicine_charges,
-                        "test_charges": billing.test_charges,
-                        "total_amount": billing.total_amount
-                    }
-                }, status=status.HTTP_201_CREATED)
-
-            return Response({
-                "success": False,
-                "errors": serializer.errors
-            }, status=status.HTTP_400_BAD_REQUEST)
-
-        except Exception as e:
-            return error_response(errors=str(e))
-
-    # def put(self, request, consultation_id):
+    # def post(self, request, consultation_id):
     #     try:
-    #         billing = get_object_or_404(
-    #             Billing,
-    #             consultation__id=consultation_id,
+    #         consultation = get_object_or_404(
+    #             Consultation,
+    #             id=consultation_id,
     #             is_active=True
     #         )
 
-    #         consultation_fee = request.data.get("consultation_fee")
-            
-
-    #         # ✅ Doctor updating consultation fee
-    #         if consultation_fee is not None:
-    #             billing.consultation_fee = consultation_fee
-
-    #         status_value = request.data.get("status")
-
-    #         if status_value not in ["PAID", "PENDING"]:
+    #         # ❌ Prevent duplicate billing
+    #         if hasattr(consultation, 'billing'):
     #             return Response({
     #                 "success": False,
-    #                 "message": "Invalid status"
+    #                 "message": "Billing already exists"
     #             }, status=status.HTTP_400_BAD_REQUEST)
 
-    #         billing.status = status_value
-    #         billing.save()
+    #         # ✅ Prescription must exist
+    #         if not hasattr(consultation, 'prescription'):
+    #             return Response({
+    #                 "success": False,
+    #                 "message": "Create prescription before billing"
+    #             }, status=status.HTTP_400_BAD_REQUEST)
+
+    #         serializer = BillingSerializer(data=request.data)
+    #         if serializer.is_valid():
+
+    #             prescription = consultation.prescription
+    #             medicine_charges, test_charges = calculate_prescription_charges(prescription)
+
+    #             appointment = consultation.appointment
+
+    #             billing = Billing.objects.create(
+    #                 consultation=consultation,
+    #                 patient=appointment.patient,
+    #                 doctor=appointment.doctor,
+    #                 consultation_fee=serializer.validated_data['consultation_fee'],
+    #                 medicine_charges=medicine_charges,
+    #                 test_charges=test_charges
+    #             )
+
+    #             return Response({
+    #                 "success": True,
+    #                 "message": "Billing created successfully",
+    #                 "data": {
+    #                     "consultation_fee": billing.consultation_fee,
+    #                     "medicine_charges": billing.medicine_charges,
+    #                     "test_charges": billing.test_charges,
+    #                     "total_amount": billing.total_amount
+    #                 }
+    #             }, status=status.HTTP_201_CREATED)
 
     #         return Response({
-    #             "success": True,
-    #             "message": "Billing updated",
-    #             "data": {
-    #                 "status": billing.status,
-    #                 "total_amount": billing.total_amount
-    #             }
-    #         }, status=status.HTTP_200_OK)
+    #             "success": False,
+    #             "errors": serializer.errors
+    #         }, status=status.HTTP_400_BAD_REQUEST)
 
     #     except Exception as e:
     #         return error_response(errors=str(e))
 
-    # def put(self, request, consultation_id):
-    #     try:
-    #         billing = get_object_or_404(
-    #             Billing,
-    #             consultation__id=consultation_id,
-    #             is_active=True
-    #         )
-
-    #         # 1️⃣ Update consultation fee if sent
-    #         if "consultation_fee" in request.data:
-    #             billing.consultation_fee = request.data.get("consultation_fee")
-
-    #         # 2️⃣ Update status if sent
-    #         if "status" in request.data:
-    #             if request.data["status"] not in ["PAID", "PENDING"]:
-    #                 return Response({
-    #                     "success": False,
-    #                     "message": "Invalid status"
-    #                 }, status=status.HTTP_400_BAD_REQUEST)
-
-    #             billing.status = request.data["status"]
-
-    #         # 3️⃣ Recalculate medicine & test charges (auto)
-    #         prescription = billing.consultation.prescription
-    #         medicine_charges, test_charges = calculate_prescription_charges(prescription)
-
-    #         billing.medicine_charges = medicine_charges
-    #         billing.test_charges = test_charges
-
-    #         billing.save()
-
-    #         return Response({
-    #             "success": True,
-    #             "message": "Billing updated successfully",
-    #             "data": {
-    #                 "consultation_fee": billing.consultation_fee,
-    #                 "medicine_charges": billing.medicine_charges,
-    #                 "test_charges": billing.test_charges,
-    #                 "total_amount": billing.total_amount,
-    #                 "status": billing.status,
-    #             }
-    #         }, status=status.HTTP_200_OK)
-
-    #     except Exception as e:
-    #         return error_response(errors=str(e))
-
-
+    
     
 
     def put(self, request, consultation_id):
@@ -1429,7 +1483,23 @@ class BillingFetchAPIView(APIView):
                 billings = Billing.objects.select_related(
                     "patient", "doctor"
                 ).filter(is_active=True)
-                serializer = BillingReadSerializer(billings, many=True)
+                # serializer = BillingReadSerializer(billings, many=True)
+
+                search = request.query_params.get("search")
+
+               
+                if search:
+                    billings = billings.filter(
+                        Q(doctor__name__icontains=search)|
+                        Q(patient__name__icontains=search)|
+                        Q(status__icontains=search)|
+                        Q(total_amount__icontains=search) )
+
+                billings = billings.order_by("-id")
+
+                return paginate_queryset(request, billings, BillingReadSerializer)
+
+
 
             return Response({
                 "success": True,
@@ -1500,6 +1570,8 @@ class PatientPrescriptionsAPIView(APIView):
         try:
             patient = PatientProfile.objects.get(user=request.user)
 
+            search = request.query_params.get('search')
+
             prescriptions = (
                 Prescription.objects
                 .filter(
@@ -1513,6 +1585,16 @@ class PatientPrescriptionsAPIView(APIView):
                 .prefetch_related('items')
                 .order_by('-created_at')
             )
+
+            if search:
+                prescriptions = prescriptions.filter(
+                    Q(appointment_date__icontains=search) |
+                    Q(doctor__name__icontains=search) |
+                    Q(doctor__specializtion__icontains=search) )
+
+            prescriptions = prescriptions.order_by('-id')
+            
+
 
             data = []
 
@@ -1566,11 +1648,26 @@ class PatientAppointmentsAPIView(APIView):
             # get logged-in patient profile
             patient = PatientProfile.objects.get(user=request.user)
 
+            search = request.query_params.get('search')
+
             appointments = (
                 Appointment.objects
                 .filter(patient=patient, is_active=True)
                 .order_by('-appointment_date', '-appointment_time')
             )
+
+            
+
+            if search:
+                appointments = appointments.filter(
+                    Q(appointment_date__icontains=search) |
+                    Q(doctor__name__icontains=search)
+
+                )
+
+            appointments = appointments.order_by('-id')
+            
+
 
             data = []
             for appt in appointments:
@@ -1584,6 +1681,8 @@ class PatientAppointmentsAPIView(APIView):
                     "department": appt.doctor.department.name if appt.doctor.department else None,
                     "has_consultation": hasattr(appt, 'consultation')
                 })
+
+        
 
             return Response({
                 "success": True,
@@ -1774,7 +1873,19 @@ class DoctorConsultedAppointmentsAPIView(APIView):
             ).order_by("-appointment_date","-appointment_time")
 
 
-            serializer = AppointmentSerializer(appointments, many=True)
+            # serializer = AppointmentSerializer(appointments, many=True)
+
+            search = request.query_params.get("search")
+
+               
+            if search:
+                appointments = appointments.filter(
+                    Q(appointment_date__icontains=search) |
+                    Q(patient__name__icontains=search) )
+
+            appointments = appointments.order_by("-id")
+
+            return paginate_queryset(request, appointments, AppointmentSerializer)
 
             return Response({
                 "success": True,
@@ -1800,13 +1911,30 @@ class DoctorPendingAppointmentsAPIView(APIView):
             doctor = DoctorProfile.objects.get(user=request.user)
 
             # Fetch appointments for this doctor where consultation does NOT exist
+            # appointments = Appointment.objects.filter(
+            #     doctor=doctor,
+            #     is_active=True,
+            #     consultation__isnull=True
+            # ).select_related("patient", "doctor")
+            today = timezone.localdate()
+
             appointments = Appointment.objects.filter(
                 doctor=doctor,
                 is_active=True,
-                consultation__isnull=True
+                consultation__isnull=True,
+                appointment_date=today
             ).select_related("patient", "doctor")
 
-            serializer = AppointmentSerializer(appointments, many=True)
+            search = request.query_params.get("search")
+
+               
+            if search:
+                appointments = appointments.filter(
+                    Q(patient__name__icontains=search) )
+
+            appointments = appointments.order_by("-id")
+
+            return paginate_queryset(request, appointments, AppointmentSerializer)
 
             return Response({
                 "success": True,

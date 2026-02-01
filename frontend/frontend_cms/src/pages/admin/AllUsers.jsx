@@ -16,6 +16,8 @@ const AllUsers = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [search, setSearch] = useState("");
+
   useEffect(() => {
     const fetchUsers = async () => {
       try {
@@ -40,12 +42,40 @@ const AllUsers = () => {
     return <p className="text-center text-red-500 mt-10">{error}</p>;
   }
 
+  const filteredUsers = users.filter((user) => {
+  const email = user.email?.toLowerCase() || "";
+  const role = user.role?.toLowerCase() || "";
+  const id = String(user.id);
+
+  const query = search.toLowerCase();
+
+  return (
+    email.includes(query) ||
+    role.includes(query) ||
+    id.includes(query)
+  );
+});
+
+
   return (
     <div>
       <h1 className="text-2xl font-semibold mb-6">All Users</h1>
 
+      <input
+  type="text"
+  placeholder="Search by email, role, or user ID..."
+  value={search}
+  onChange={(e) => setSearch(e.target.value)}
+  className="w-full mb-6 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+/>
+    {filteredUsers.length === 0 ? (
+  <p className="text-center text-gray-500">
+    No users found
+  </p>
+) : (
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {users.map((user) => (
+        {filteredUsers.map((user) => (
           <div
             key={user.id}
             className="bg-white border rounded-xl p-5 shadow-sm hover:shadow-md transition"
@@ -87,7 +117,9 @@ const AllUsers = () => {
           </div>
         ))}
       </div>
+      )}
     </div>
+      
   );
 };
 

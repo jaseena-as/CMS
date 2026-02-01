@@ -2,6 +2,7 @@ import { useState } from "react";
 import { registerUser } from "../services/adminService";
 import { useAuth } from "../context/AuthContext";
 import { toast } from "react-toastify";
+import { useNavigate } from "react-router-dom"
 
 
 
@@ -14,6 +15,7 @@ const Register = () => {
     role: "",
   });
   const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
 
 
@@ -31,8 +33,16 @@ const Register = () => {
   setLoading(true);
 
   try {
-    await registerUser(formData, auth.access);
-    toast.success("User registered successfully");
+    const response = await registerUser(formData, auth.access);
+    toast.success("User registered successfully! Please fill in the details.");
+    
+    if (formData.role === "DOCTOR") {
+      navigate(`/admin/doctors/${response.data.doctor_id}`);
+    } else if (formData.role === "RECEPTIONIST") {
+      navigate(`/admin/receptionists/${response.data.receptionist_id}`);
+    } else if (formData.role === "PATIENT") {
+      navigate(`/admin/patients/${response.data.patient_id}`);
+    }
     setFormData({
       email: "",
       password: "",

@@ -64,6 +64,7 @@ class DoctorProfileSerializer(serializers.ModelSerializer):
             "photo",
             "is_available",
             "slug",
+            "consultation_fee",
         ]
         read_only_fields = ["slug"]
 

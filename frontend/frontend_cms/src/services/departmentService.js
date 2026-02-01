@@ -1,9 +1,9 @@
 import api from "./api";
 
-export const getDepartments = async () => {
-  const response = await api.get("/department/");
-  return response.data.data; // returns array of {id, name}
-};
+// export const getDepartments = async () => {
+//   const response = await api.get("/department/");
+//   return response.data.data; // returns array of {id, name}
+// };
 
 /* ================= CREATE DEPARTMENT ================= */
 export const createDepartment = async (data) => {
@@ -22,3 +22,13 @@ export const deleteDepartment = async (id) => {
   const res = await api.delete(`/department/${id}/`);
   return res.data;
 };
+
+export const getDepartments = async (params = {}) => {
+  const response = await api.get("/department/", {
+    params, // enables ?search=
+  });
+  return response.data.data;
+};
+
+
+

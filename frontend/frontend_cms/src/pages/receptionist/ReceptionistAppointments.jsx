@@ -15,6 +15,10 @@ const ReceptionistAppointments = () => {
   const [patients, setPatients] = useState([]);
   const [doctors, setDoctors] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  const [search, setSearch] = useState("");
+  const [searchTimeout, setSearchTimeout] = useState(null);
+
   
   
 
@@ -36,10 +40,17 @@ const ReceptionistAppointments = () => {
     fetchDoctors();
   }, []);
 
-  const fetchAppointments = async () => {
-    const res = await getAppointments();
-    setAppointments(res.data || res);
-  };
+  // const fetchAppointments = async () => {
+  //   const res = await getAppointments();
+  //   setAppointments(res.data || res);
+  // };
+
+  const fetchAppointments = async (query = "") => {
+  const res = await getAppointments(query);
+  setAppointments(res.data || res);
+};
+
+
 
   const fetchPatients = async () => {
     const res = await getPatients();
@@ -142,6 +153,21 @@ const handleEdit = (appointment) => {
     appointment_time: appointment.appointment_time,
     notes: appointment.notes || "",
   });
+};
+
+const handleSearch = (e) => {
+  const value = e.target.value;
+  setSearch(value);
+
+  if (searchTimeout) {
+    clearTimeout(searchTimeout);
+  }
+
+  const timeout = setTimeout(() => {
+    fetchAppointments(value);
+  }, 400); // debounce delay
+
+  setSearchTimeout(timeout);
 };
 
 
@@ -412,6 +438,22 @@ return (
         )}
       </div>
     </form>
+
+    <div className="flex flex-col sm:flex-row gap-3 mb-4">
+  <div className="relative w-full sm:w-96">
+    <input
+      type="text"
+      value={search}
+      onChange={handleSearch}
+      placeholder="Search by doctor, patient or date..."
+      className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+    />
+    <span className="absolute left-3 top-2.5 text-gray-400">
+      🔍
+    </span>
+  </div>
+</div>
+
 
     {/* ================= APPOINTMENTS LIST ================= */}
     <div>

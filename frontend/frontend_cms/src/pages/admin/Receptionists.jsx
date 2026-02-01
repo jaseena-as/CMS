@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { getAllReceptionists } from "../../services/adminService";
 import { toast } from "react-toastify";
@@ -7,26 +7,58 @@ const Receptionists = () => {
   const navigate = useNavigate();
   const [receptionists, setReceptionists] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("")
+
+  
 
   useEffect(() => {
-    fetchReceptionists();
-  }, []);
+  fetchReceptionists(search);
+}, [search]);
 
-  const fetchReceptionists = async () => {
-    try {
-      const res = await getAllReceptionists();
-      setReceptionists(res.data.data); // ✅ IMPORTANT
-    } catch (err) {
-      toast.error("Failed to load receptionists");
-    }
+
+  // const fetchReceptionists = async () => {
+  //   try {
+  //     const res = await getAllReceptionists();
+  //     setReceptionists(res.data.data); // ✅ IMPORTANT
+  //   } catch (err) {
+  //     toast.error("Failed to load receptionists");
+  //   }
+  //   setLoading(false);
+  // };
+
+  const fetchReceptionists = async (search = "") => {
+  try {
+    const res = await getAllReceptionists(search);
+    setReceptionists(res.data.data);
+  } catch (err) {
+    toast.error("Failed to load receptionists");
+  } finally {
     setLoading(false);
-  };
+  }
+};
+
 
   if (loading) return <p className="p-6">Loading receptionists...</p>;
 
   return (
     <div className="p-6">
       <h1 className="text-2xl font-semibold mb-6">Receptionists</h1>
+
+      <div className="mb-6">
+      <div className="relative w-full sm:w-96">
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search receptionist by name..."
+          className="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-gray-300
+                    focus:ring-2 focus:ring-blue-500 focus:border-blue-500
+                    bg-white shadow-sm"
+        />
+        <span className="absolute left-3 top-2.5 text-gray-400">🔍</span>
+      </div>
+    </div>
+
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {receptionists.length > 0 ? (

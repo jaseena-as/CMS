@@ -16,7 +16,7 @@ const DoctorLayout = () => {
   };
 
   return (
-    <div className="w-screen h-screen flex overflow-hidden bg-gray-100">
+    <div className="w-screen h-screen flex overflow-auto bg-gray-100">
       
       {/* Sidebar */}
       <aside

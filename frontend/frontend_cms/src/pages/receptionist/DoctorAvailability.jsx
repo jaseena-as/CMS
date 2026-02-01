@@ -8,6 +8,7 @@ import{
 } from "../../services/receptionistService";
 import { toast } from "react-toastify";
 
+
 const DAYS = [
   { value: "SUN", label: "Sunday" },
   { value: "MON", label: "Monday" },
@@ -25,6 +26,8 @@ export default function DoctorAvailability() {
   const [availabilities, setAvailabilities] = useState([]);
   const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+
 
   const [form, setForm] = useState({
     doctor: "",
@@ -39,7 +42,7 @@ export default function DoctorAvailability() {
     try {
       const [docRes, availRes] = await Promise.all([
         getDoctorProfiles(),
-        getDoctorAvailabilities(),
+        getDoctorAvailabilities(search),
       ]);
 
       setDoctors(docRes.data || []);
@@ -54,6 +57,15 @@ export default function DoctorAvailability() {
   useEffect(() => {
     fetchAll();
   }, []);
+
+  useEffect(() => {
+  const delayDebounceFn = setTimeout(() => {
+    fetchAll(search);
+  }, 300); // small debounce
+
+  return () => clearTimeout(delayDebounceFn);
+}, [search]);
+
 
   /* ---------------- FORM HANDLERS ---------------- */
   const handleChange = (e) => {
@@ -295,7 +307,7 @@ return (
           <option value="">Select Doctor</option>
           {doctors.map((doc) => (
             <option key={doc.id} value={doc.id}>
-              {doc.name}
+              {doc.name || d.user?.email}
             </option>
           ))}
         </select>
@@ -392,6 +404,17 @@ return (
         )}
       </div>
     </form>
+
+    <div className="flex justify-end mb-4">
+    <input
+      type="text"
+      placeholder="Search by doctor email or day..."
+      value={search}
+      onChange={(e) => setSearch(e.target.value)}
+      className="w-full md:w-1/3 px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+    />
+  </div>
+
 
     {/* ================= LIST ================= */}
     <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">

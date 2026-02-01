@@ -1,62 +1,11 @@
-// import { useEffect, useState } from "react";
-// import { getPatientAppointments } from "../../services/patientService";
-
-// const PatientAppointments = () => {
-//   const [appointments, setAppointments] = useState([]);
-//   const [loading, setLoading] = useState(true);
-
-//   useEffect(() => {
-//     fetchAppointments();
-//   }, []);
-
-//   const fetchAppointments = async () => {
-//     try {
-//       const data = await getPatientAppointments();
-//       setAppointments(data.appointments);
-//     } catch (error) {
-//       console.error("Error fetching appointments", error);
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   if (loading) return <p>Loading appointments...</p>;
-
-//   return (
-//     <div>
-//       <h2>My Appointments</h2>
-
-//       {appointments.length === 0 ? (
-//         <p>No appointments found</p>
-//       ) : (
-//         appointments.map((appt) => (
-//           <div key={appt.appointment_id} style={{ border: "1px solid #ccc", marginBottom: 10, padding: 10 }}>
-//             <p><strong>Date:</strong> {appt.date}</p>
-//             <p><strong>Time:</strong> {appt.time}</p>
-//             <p><strong>Doctor:</strong> {appt.doctor_name}</p>
-//             <p><strong>Department:</strong> {appt.department}</p>
-//             <p><strong>Status:</strong> {appt.status}</p>
-//             <p>
-//               <strong>Consultation:</strong>{" "}
-//               {appt.has_consultation ? "Completed" : "Not yet"}
-//             </p>
-//           </div>
-//         ))
-//       )}
-//     </div>
-//   );
-// };
-
-// export default PatientAppointments;
-
-
 import { useEffect, useState } from "react";
 import { getPatientAppointments } from "../../services/patientService";
-import {formatDateDMY} from "../utils";
+import { formatDateDMY } from "../utils";
 
 const PatientAppointments = () => {
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState(""); // 🔹 search state
 
   useEffect(() => {
     fetchAppointments();
@@ -80,19 +29,42 @@ const PatientAppointments = () => {
       </div>
     );
 
+  // 🔹 Filtered appointments based on search
+  const filteredAppointments = appointments.filter((appt) => {
+    const doctorName = appt.doctor_name?.toLowerCase() || "";
+    const appointmentDate = appt.date || "";
+    const query = search.toLowerCase();
+
+    return (
+      doctorName.includes(query) || appointmentDate.includes(query)
+    );
+  });
+
   return (
     <div className="p-6 max-w-6xl mx-auto">
-      <h2 className="text-2xl font-semibold mb-6 text-gray-800">
+      <h2 className="text-2xl font-semibold mb-4 text-gray-800">
         My Appointments
       </h2>
 
-      {appointments.length === 0 ? (
+      {/* 🔍 Search Box */}
+      <div className="mb-4 flex justify-end">
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search by doctor or date..."
+          className="w-full sm:w-80 px-4 py-2 border rounded-lg text-sm
+                     focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        />
+      </div>
+
+      {filteredAppointments.length === 0 ? (
         <div className="bg-white shadow rounded-lg p-6 text-center text-gray-500">
           No appointments found
         </div>
       ) : (
         <div className="grid gap-4">
-          {appointments.map((appt) => (
+          {filteredAppointments.map((appt) => (
             <div
               key={appt.appointment_id}
               className="bg-white border border-gray-200 rounded-lg p-5 shadow-sm hover:shadow-md transition"

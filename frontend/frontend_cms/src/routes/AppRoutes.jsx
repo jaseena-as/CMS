@@ -29,6 +29,8 @@ import ConsultationPage from "../pages/doctor/ConsultationPage";
 import DoctorPrescription from "../pages/doctor/DoctorPrescription";
 import DoctorBilling from "../pages/doctor/DoctorBilling";
 import ConsultationDetails from "../pages/doctor/ConsultationDetails";
+import DoctorPrescriptionPage from "../pages/doctor/DoctorPrescriptionPage";
+
 
 
 import PatientDashboard from "../pages/PatientDashboard";
@@ -45,6 +47,8 @@ import ReceptionistPatients from "../pages/receptionist/ReceptionistPatients";
 import ReceptionistPatientDetails from "../pages/receptionist/ReceptionistPatientDetails";
 import RegisterPatient from "../pages/receptionist/RegisterPatient";
 import ReceptionistBilling from "../pages/receptionist/ReceptionistBilling";
+import RecepMedicineDetails from "../pages/receptionist/RecepMedicineDetails";
+import RecepMedicines from "../pages/receptionist/RecepMedicines";
 
 import ProtectedRoute from "./ProtectedRoute";
 
@@ -145,11 +149,13 @@ const router = createBrowserRouter([
         { path: "consultations", element: <DoctorConsultations /> },
         { path: "consultations/:consultationId/prescription", element: <DoctorPrescription /> },
         { path: "billing/:consultationId", element: <DoctorBilling /> },
-        { path: "consultation/:consultationId", element: <ConsultationDetails /> },
+        { path: "consultation/:appointmentId", element: <ConsultationDetails /> },
+        { path: "/doctor/prescription/:consultationId", element: <DoctorPrescriptionPage /> },
+      ]
+      }
       ],
     },
-  ],
-},
+  
 
 
 
@@ -197,8 +203,8 @@ const router = createBrowserRouter([
         { path: "patients", element: <ReceptionistPatients /> },
         { path: "patients/:id", element: <ReceptionistPatientDetails /> },
         { path: "register", element: <RegisterPatient /> },
-        { path: "medicines", element: <Medicines /> },
-        { path: "medicines/:id", element: <MedicineDetails /> },
+        { path: "medicines", element: <RecepMedicines /> },
+        { path: "medicines/:id", element: <RecepMedicineDetails /> },
         { path: "tests", element: <MedicalTests /> },
         { path: "billing", element: <ReceptionistBilling /> },
       ],

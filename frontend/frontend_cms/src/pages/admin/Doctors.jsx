@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { getDoctorProfiles } from "../../services/adminService";
 
@@ -8,20 +8,53 @@ const Doctors = () => {
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
+  const [search, setSearch] = useState("");
+  const [searchTimeout, setSearchTimeout] = useState(null);
+
+  
+
+
   useEffect(() => {
     fetchDoctors();
   }, []);
 
-  const fetchDoctors = async () => {
-    try {
-      const res = await getDoctorProfiles();
-      setDoctors(res.data); // 👈 doctor profiles list
-    } catch (err) {
-      console.error(err);
-    }finally {
-         setLoading(false);
-       }
-  };
+  // const fetchDoctors = async () => {
+  //   try {
+  //     const res = await getDoctorProfiles();
+  //     setDoctors(res.data); // 👈 doctor profiles list
+  //   } catch (err) {
+  //     console.error(err);
+  //   }finally {
+  //        setLoading(false);
+  //      }
+  // };
+
+  const fetchDoctors = async (search = "") => {
+  try {
+    const res = await getDoctorProfiles(search);
+    setDoctors(res.data);
+  } catch (err) {
+    console.error(err);
+  } finally {
+    setLoading(false);
+  }
+};
+
+const handleSearch = (e) => {
+  const value = e.target.value;
+  setSearch(value);
+
+  if (searchTimeout) {
+    clearTimeout(searchTimeout);
+  }
+
+  const timeout = setTimeout(() => {
+    fetchDoctors(value);
+  }, 400);
+
+  setSearchTimeout(timeout);
+};
+
 
   if (loading) {
     return <p className="text-gray-500">Loading doctors...</p>;
@@ -30,6 +63,25 @@ const Doctors = () => {
   return (
     <div className="p-6">
       <h1 className="text-2xl font-semibold mb-6">Doctors</h1>
+
+      {/* Search */}
+<div className="mb-6 flex justify-between items-center">
+  <div className="relative w-full sm:w-96">
+    <input
+      type="text"
+      value={search}
+      onChange={handleSearch}
+      placeholder="Search doctor by name or specialization..."
+      className="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-gray-300 
+                 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 
+                 bg-white shadow-sm"
+    />
+    <span className="absolute left-3 top-2.5 text-gray-400">
+      🔍
+    </span>
+  </div>
+</div>
+
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {doctors.map((doc) => (

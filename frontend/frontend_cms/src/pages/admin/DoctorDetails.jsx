@@ -417,6 +417,7 @@ const DoctorDetails = () => {
               label="Experience (Years)"
               value={doctor.experience_years}
             />
+            <ProfileItem label="Consultation Fees" value={doctor.consultation_fee} />
             <ProfileItem label="Phone" value={doctor.phone} />
             <ProfileItem label="Address" value={doctor.address} />
             <ProfileItem label="DOB" value={formatDateDMY(doctor.dob)} />
@@ -456,6 +457,7 @@ const DoctorDetails = () => {
             <InputField label="Specialization" name="specialization" value={formData.specialization || ""} onChange={handleChange} />
             <InputField label="Qualification" name="qualification" value={formData.qualification || ""} onChange={handleChange} />
             <InputField label="Experience (Years)" name="experience_years" type="number" value={formData.experience_years || 0} onChange={handleChange} />
+            <InputField label="Consultation Fees" name="consultation_fee" type="number" value={formData.consultation_fee || 0} onChange={handleChange} />
             <InputField label="Phone" name="phone" value={formData.phone || ""} onChange={handleChange} />
 
             <div>

@@ -5,6 +5,8 @@ import {formatDateDMY} from "../utils";
 
 const DoctorAppointments = () => {
   const [appointments, setAppointments] = useState([]);
+  const [search, setSearch] = useState("");
+
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -13,18 +15,40 @@ const DoctorAppointments = () => {
     });
   }, []);
 
+  const filteredAppointments = appointments.filter((appt) =>
+  appt.patient_name
+    ?.toLowerCase()
+    .includes(search.toLowerCase())
+);
+
+
+  
+
   return (
     <div className="p-6">
       <h1 className="text-2xl font-semibold mb-6 text-gray-800">
         Pending Appointments
       </h1>
 
-      {appointments.length === 0 && (
+      {/* 🔍 Search */}
+      <div className="mb-4 flex justify-end">
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search by patient name..."
+          className="w-full sm:w-80 px-4 py-2 border rounded-lg text-sm
+                    focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+
+
+      {filteredAppointments.length === 0 && (
         <p className="text-gray-500">No pending appointments</p>
       )}
 
       <div className="grid gap-4 md:grid-cols-2">
-        {appointments.map(appt => (
+        {filteredAppointments.map(appt => (
           <div
             key={appt.id}
             className="bg-white rounded-xl shadow p-5 border"

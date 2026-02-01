@@ -127,10 +127,14 @@ const ReceptionistBilling = () => {
   const [billings, setBillings] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  const fetchBillings = async () => {
+  const [search, setSearch] = useState("");
+  const [searchTimeout, setSearchTimeout] = useState(null);
+  
+
+  const fetchBillings = async (search = "") => {
     try {
-      setLoading(true);
-      const res = await getAllBillings();
+      
+      const res = await getAllBillings(search);
       setBillings(res);
     } catch (err) {
       console.error(err);
@@ -164,6 +168,21 @@ const ReceptionistBilling = () => {
     }
   };
 
+  const handleSearch = (e) => {
+  const value = e.target.value;
+  setSearch(value);
+
+  if (searchTimeout) {
+    clearTimeout(searchTimeout);
+  }
+
+  const timeout = setTimeout(() => {
+    fetchBillings(value);
+  }, 400);
+
+  setSearchTimeout(timeout);
+};
+
   if (loading) {
     return (
       <div className="p-6 text-gray-500">
@@ -182,6 +201,23 @@ const ReceptionistBilling = () => {
           View, verify and manage patient billings
         </p>
       </div>
+
+        {/* Search */}
+<div className="mb-4 flex justify-between items-center">
+  <div className="relative w-full sm:w-96">
+    <input
+      type="text"
+      value={search}
+      onChange={handleSearch}
+      placeholder="Search by patient, doctor or status..."
+      className="w-full pl-10 pr-4 py-2 text-sm rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+    />
+    <span className="absolute left-3 top-2.5 text-gray-400">
+      🔍
+    </span>
+  </div>
+</div>
+
 
       <div className="bg-white rounded-2xl shadow-sm border overflow-x-auto">
         <table className="w-full text-sm">

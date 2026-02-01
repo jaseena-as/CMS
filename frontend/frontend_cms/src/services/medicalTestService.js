@@ -1,10 +1,10 @@
 import api from "./api";
 
 /* ================= GET ALL MEDICAL TESTS ================= */
-export const getMedicalTests = async () => {
-  const res = await api.get("/medicaltest/");
-  return res.data.data;
-};
+// export const getMedicalTests = async () => {
+//   const res = await api.get("/medicaltest/");
+//   return res.data.data;
+// };
 
 /* ================= CREATE MEDICAL TEST ================= */
 export const createMedicalTest = async (data) => {
@@ -23,3 +23,9 @@ export const deleteMedicalTest = async (id) => {
   const res = await api.delete(`/medicaltest/${id}/`);
   return res.data;
 };
+
+export const getMedicalTests = async (params = {}) => {
+  const res = await api.get("/medicaltest/", { params });
+  return res.data.data;
+};
+

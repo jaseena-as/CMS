@@ -3,9 +3,14 @@ import api from "./api";
 // ================= APPOINTMENTS =================
 
 // GET all appointments
-export const getAppointments = async () => {
-  const res = await api.get("/appointment/");
-  return res.data.data; // backend returns { success, data }
+// export const getAppointments = async () => {
+//   const res = await api.get("/appointment/");
+//   return res.data.data; // backend returns { success, data }
+// };
+
+export const getAppointments = async (search = "") =>{
+  const res = await api.get(`/appointment/?search=${search}`);
+  return res.data.data;
 };
 
 // GET single appointment
@@ -36,10 +41,17 @@ export const deleteAppointment = async (id) => {
 
 
 /* ===== GET ALL ===== */
-export const getDoctorAvailabilities = async () => {
-  const res = await api.get("/doctor-availability/");
+// export const getDoctorAvailabilities = async () => {
+//   const res = await api.get("/doctor-availability/");
+//   return res;
+// };
+export const getDoctorAvailabilities = async (search = "") => {
+  const res = await api.get("/doctor-availability/", {
+    params: { search } // passes ?search=value
+  });
   return res;
 };
+
 
 /* ===== CREATE ===== */
 export const createDoctorAvailability = async (data) => {

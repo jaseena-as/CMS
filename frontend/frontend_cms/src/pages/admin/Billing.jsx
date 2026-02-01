@@ -6,20 +6,40 @@ const Billing = () => {
   const [billings, setBillings] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const [search, setSearch] = useState("");
+  const [searchTimeout, setSearchTimeout] = useState(null);
+
+
   useEffect(() => {
     fetchBillings();
   }, []);
 
-  const fetchBillings = async () => {
-    try {
-      const data = await getAllBillings();
-      setBillings(data || []);
+  const fetchBillings = async (query = "") => {
+  try {
+    const data = await getAllBillings(query);
+    setBillings(data || []);
     } catch (err) {
       toast.error("Failed to load billings");
     } finally {
       setLoading(false);
     }
   };
+
+  const handleSearch = (e) => {
+  const value = e.target.value;
+  setSearch(value);
+
+  if (searchTimeout) {
+    clearTimeout(searchTimeout);
+  }
+
+  const timeout = setTimeout(() => {
+    fetchBillings(value);
+  }, 400);
+
+  setSearchTimeout(timeout);
+};
+
 
   if (loading) {
     return <p className="p-6">Loading billings...</p>;
@@ -28,6 +48,23 @@ const Billing = () => {
   return (
     <div className="p-6">
       <h1 className="text-2xl font-semibold mb-6">Billing Records</h1>
+
+      {/* Search */}
+    <div className="mb-4 flex justify-between items-center">
+      <div className="relative w-full sm:w-96">
+        <input
+          type="text"
+          value={search}
+          onChange={handleSearch}
+          placeholder="Search by patient, doctor or status..."
+          className="w-full pl-10 pr-4 py-2 text-sm rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+        />
+        <span className="absolute left-3 top-2.5 text-gray-400">
+          🔍
+        </span>
+      </div>
+    </div>
+
 
       {billings.length === 0 ? (
         <p className="text-gray-500">No billing records found.</p>

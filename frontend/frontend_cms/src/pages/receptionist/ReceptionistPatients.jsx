@@ -10,13 +10,19 @@ const Patients = () => {
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    fetchPatients();
-  }, []);
+  const [search, setSearch] = useState("");
 
-  const fetchPatients = async () => {
+  useEffect(() => {
+    fetchPatients(search);
+  }, [search]);
+
+  // useEffect(() => {
+  //   fetchPatients();
+  // }, []);
+
+  const fetchPatients = async (search = "") => {
     try {
-      const data = await getPatients();
+      const data = await getPatients(search);
       setPatients(data);
     } catch (err) {
       console.error(err);
@@ -30,6 +36,21 @@ const Patients = () => {
   return (
     <div className="p-6">
       <h1 className="text-2xl font-semibold mb-6">Patients</h1>
+
+      <div className="mb-6">
+      <div className="relative w-full sm:w-96">
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search receptionist by name..."
+          className="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-gray-300
+                    focus:ring-2 focus:ring-blue-500 focus:border-blue-500
+                    bg-white shadow-sm"
+        />
+        <span className="absolute left-3 top-2.5 text-gray-400">🔍</span>
+      </div>
+    </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {patients.map((patient) => (

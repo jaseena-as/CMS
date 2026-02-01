@@ -235,6 +235,8 @@ const DoctorConsultations = () => {
   const [prescriptionMap, setPrescriptionMap] = useState({});
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("today"); // 🔹 tab state
+  const [search, setSearch] = useState("");
+
 
   const navigate = useNavigate();
 
@@ -279,6 +281,24 @@ const DoctorConsultations = () => {
         )
       : consultations;
 
+  const searchedConsultations = filteredConsultations.filter(
+  (item) => {
+    const patientName =
+      item.patient_name?.toLowerCase() || "";
+
+    const appointmentDate =
+      item.appointment_date || "";
+
+    const query = search.toLowerCase();
+
+    return (
+      patientName.includes(query) ||
+      appointmentDate.includes(query)
+    );
+  }
+);
+
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -297,6 +317,19 @@ const DoctorConsultations = () => {
         <p className="text-sm text-gray-500">
           Manage consulted appointments
         </p>
+      </div>
+
+
+      {/* 🔍 Search */}
+      <div className="mb-4 flex justify-end">
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search by patient name or date"
+          className="w-full sm:w-80 px-4 py-2 border rounded-lg text-sm
+                    focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        />
       </div>
 
       {/* 🔹 Tabs */}
@@ -324,7 +357,10 @@ const DoctorConsultations = () => {
         </button>
       </div>
 
-      {filteredConsultations.length === 0 ? (
+      
+
+
+      {searchedConsultations.length === 0 ? (
         <div className="bg-white rounded-lg shadow p-8 text-center">
           <p className="text-gray-500 text-lg">
             No consultations found.
@@ -354,7 +390,7 @@ const DoctorConsultations = () => {
             </thead>
 
             <tbody className="divide-y divide-gray-200">
-              {filteredConsultations.map((item) => {
+              {searchedConsultations.map((item) => {
                 const hasPrescription = prescriptionMap[item.id];
 
                 return (
@@ -386,7 +422,7 @@ const DoctorConsultations = () => {
                       <button
                         onClick={() =>
                           navigate(
-                            `/doctor/consultation/${item.consultation_id}`
+                            `/doctor/consultation/${item.id}`
                           )
                         }
                         className="px-4 py-2 text-sm rounded-md bg-indigo-600 text-white hover:bg-indigo-700 transition"

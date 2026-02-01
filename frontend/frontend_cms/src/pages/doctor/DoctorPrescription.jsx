@@ -94,14 +94,14 @@ const DoctorPrescription = () => {
     try {
       if (isEdit) {
         await updatePrescription(consultationId, { items });
-        toast.success("Prescription updated successfully!");
+        toast.success("Prescription updated successfully! Billing Submitted!");
       } else {
         await savePrescription(consultationId, { items });
-        toast.success("Prescription saved successfully");
+        toast.success("Prescription saved successfully! Billing Submitted!");
       }
 
-      // Navigate to billing
-      navigate(`/doctor/billing/${consultationId}`,{ replace: true});
+      
+      navigate('/doctor/consultations/',{ replace: true});
     } catch (err) {
       console.error("Save/Update error", err);
       const message = err.response?.data?.detail || "Failed to save prescription";

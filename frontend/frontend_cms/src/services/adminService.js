@@ -11,8 +11,8 @@ export const getAllUsers = async (token) => {
   return response.data;
 };
 
-export const getDoctorProfiles = async () => {
-  const response = await api.get("/doctorprofile/");
+export const getDoctorProfiles = async (search = "") => {
+  const response = await api.get(`/doctorprofile/?search=${search}`);
   return response.data;
 };
 
@@ -21,6 +21,10 @@ export const getDoctorProfile = async (id) => {
   const response = await api.get(`/doctorprofile/${id}/`);
   return response.data;
 };
+
+// export const getDoctorProfiles = (search = "") =>
+//   api.get(`/doctors/?search=${search}`);
+
 
 // update doctor profile
 export const updateDoctorProfile = async (id, data) => {
@@ -48,8 +52,8 @@ export const getBilling = (consultationId) => {
 
 // ================= PATIENT APIS =================
 
-export const getPatients = async () => {
-  const res = await api.get("/patientprofile/");
+export const getPatients = async (search = "") => {
+  const res = await api.get(`/patientprofile/?search=${search}`);
   return res.data.data; // assuming { success, data }
 };
 
@@ -72,8 +76,8 @@ export const deletePatientProfile = async (id) => {
 
 // ================= RECEPTIONIST =================
 
-export const getAllReceptionists = async () => {
-  return await api.get("/receptionistprofile/");
+export const getAllReceptionists = async (search = "") => {
+  return await api.get(`/receptionistprofile/?search=${search}`);
 };
 
 export const getReceptionistProfile = async (id) => {
@@ -90,8 +94,13 @@ export const deleteReceptionistProfile = async (id) => {
 
 
 
-export const getMedicines = async () => {
-  const res = await api.get("/medicine/");
+// export const getMedicines = async () => {
+//   const res = await api.get("/medicine/");
+//   return res.data;
+// };
+
+export const getMedicines = async (params = {}) => {
+  const res = await api.get("/medicine/", { params });
   return res.data;
 };
 
@@ -120,10 +129,13 @@ export const deleteMedicine = async (id) => {
 /* ================= APPOINTMENTS ================= */
 
 // ADMIN – get all appointments
-export const getAllAppointments = async () => {
-  const res = await api.get("/appointment/");
+export const getAllAppointments = async (search = "") => {
+  const res = await api.get(`/appointment/?search=${search}`);
   return res.data.data;
 };
+// export const getAllAppointments = (search = "") =>
+//   api.get(`/appointment/?search=${search}`);
+
 
 // ADMIN – get single appointment (optional)
 export const getAppointmentById = async (id) => {
@@ -140,10 +152,12 @@ export const getBillingByConsultationId = async (consultationId) => {
   return res.data.data;
 };
 
-export const getAllBillings = async () => {
-  const res = await api.get("/billing/");
+export const getAllBillings = async (search = "") => {
+  const res = await api.get(`/billing/?search=${search}`);
   return res.data.data;
 };
+
+
 
 export const getDashboardStats = async () => {
   const res = await api.get("/admin/dashboard-stats/");
