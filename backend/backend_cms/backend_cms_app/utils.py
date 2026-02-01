@@ -76,9 +76,9 @@ def calculate_prescription_charges(prescription):
 
 
 class CustomPagination(PageNumberPagination):
-    page_size = 50  # default items per page
+    page_size = 10  # default items per page
     page_size_query_param = 'page_size'  # frontend can override
-    max_page_size = 50
+    max_page_size = 10
 
     def get_paginated_response(self, data):
         return Response({
@@ -91,27 +91,29 @@ class CustomPagination(PageNumberPagination):
             "data": data
         })
 
-# def paginate_queryset(request, queryset, serializer_class):
-#     paginator = CustomPagination()
-#     page = paginator.paginate_queryset(queryset, request)
-
-#     serializer = serializer_class(page, many=True)
-#     return paginator.get_paginated_response(serializer.data)
-
 def paginate_queryset(request, queryset, serializer_class):
     paginator = CustomPagination()
     page = paginator.paginate_queryset(queryset, request)
 
-    if page is not None:
-        serializer = serializer_class(page, many=True)
-        return paginator.get_paginated_response(serializer.data)
+    serializer = serializer_class(page, many=True)
+    return paginator.get_paginated_response(serializer.data)
 
-    # fallback (no pagination)
-    serializer = serializer_class(queryset, many=True)
-    return Response({
-        "success": True,
-        "data": serializer.data
-    })
+
+
+# def paginate_queryset(request, queryset, serializer_class):
+#     paginator = CustomPagination()
+#     page = paginator.paginate_queryset(queryset, request)
+
+#     if page is not None:
+#         serializer = serializer_class(page, many=True)
+#         return paginator.get_paginated_response(serializer.data)
+
+#     # fallback (no pagination)
+#     serializer = serializer_class(queryset, many=True)
+#     return Response({
+#         "success": True,
+#         "data": serializer.data
+#     })
 
 
 

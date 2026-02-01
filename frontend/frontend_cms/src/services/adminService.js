@@ -11,9 +11,17 @@ export const getAllUsers = async (token) => {
   return response.data;
 };
 
-export const getDoctorProfiles = async (search = "") => {
-  const response = await api.get(`/doctorprofile/?search=${search}`);
-  return response.data;
+// export const getDoctorProfiles = async (search = "") => {
+//   const response = await api.get(`/doctorprofile/?search=${search}`);
+//   return response.data;
+// };
+
+
+export const getDoctorProfiles = async (search = "", page = 1) => {
+  const response = await api.get(
+    `/doctorprofile/?search=${search}&page=${page}`
+  );
+  return response.data; // keep full paginated response
 };
 
 // doctor profile by id
