@@ -24,7 +24,8 @@ export default function Login() {
     const data = await loginUser(formData);
 
     if (data.success) {
-      const authData = login(data); // save auth
+      // const authData = login(data); // save auth
+      login(data);
 
       // 🔁 ROLE BASED NAVIGATION HERE
       switch (data.role) {

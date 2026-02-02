@@ -12,22 +12,43 @@ export const useAuth = () => useContext(AuthContext);
 export const AuthProvider = ({ children }) => {
   
 
+  // const [auth, setAuth] = useState({
+  //   isAuthenticated: false,
+  //   access: null,
+  //   refresh: null,
+  //   role: null,
+  //   email: null,
+  // });
+
   const [auth, setAuth] = useState({
-    isAuthenticated: false,
-    access: null,
-    refresh: null,
-    role: null,
-    email: null,
-  });
+  isAuthenticated: false,
+  access: null,
+  refresh: null,
+  role: null,
+  email: null,
+});
+
+const [loading, setLoading] = useState(true);
+
   
   // Load tokens from localStorage on mount
+  // useEffect(() => {
+  //   const storedAuth = localStorage.getItem("auth");
+  //   if (storedAuth) {
+  //     const parsed = JSON.parse(storedAuth);
+  //     setAuth({ ...parsed, isAuthenticated: true });
+  //   }
+  // }, []);
+
   useEffect(() => {
-    const storedAuth = localStorage.getItem("auth");
-    if (storedAuth) {
-      const parsed = JSON.parse(storedAuth);
-      setAuth({ ...parsed, isAuthenticated: true });
-    }
-  }, []);
+  const storedAuth = localStorage.getItem("auth");
+  if (storedAuth) {
+    const parsed = JSON.parse(storedAuth);
+    setAuth({ ...parsed, isAuthenticated: true });
+  }
+  setLoading(false); // ✅ important
+}, []);
+
  
   // Login function
   const login = (data) => {
@@ -79,7 +100,9 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const value = { auth, login, logout };
+  // const value = { auth, login, logout };
+  const value = { auth, login, logout, loading };
+
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
