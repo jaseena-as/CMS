@@ -539,7 +539,8 @@ const PatientDetails = () => {
   const handleDelete = async () => {
     if (!window.confirm("Delete this patient?")) return;
     await deletePatientProfile(id);
-    navigate("/admin/patients");
+    // toast.success("Patient profile deleted");
+    navigate("/receptionist/patients");
   };
 
   if (loading) return <p className="p-6">Loading patient profile...</p>;

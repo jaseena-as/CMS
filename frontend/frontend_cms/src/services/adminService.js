@@ -24,6 +24,8 @@ export const getDoctorProfiles = async (search = "", page = 1) => {
   return response.data; // keep full paginated response
 };
 
+
+
 // doctor profile by id
 export const getDoctorProfile = async (id) => {
   const response = await api.get(`/doctorprofile/${id}/`);
@@ -43,7 +45,7 @@ export const updateDoctorProfile = async (id, data) => {
 // delete doctor
 export const deleteDoctorProfile = async (id) => {
   const response = await api.delete(`/doctorprofile/${id}/`);
-  return response.data;
+  return response;
 };
 
 /* ================= APPOINTMENTS ================= */

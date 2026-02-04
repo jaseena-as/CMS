@@ -158,13 +158,14 @@ const ReceptionistBilling = () => {
     }
   };
 
-  const handleDelete = async (billingId) => {
+  const handleDelete = async (consultationId) => {
     if (!window.confirm("Delete this billing record?")) return;
     try {
-      await deleteBilling(billingId);
+      await deleteBilling(consultationId);
+      toast.success("Billing deleted successfully!");
       fetchBillings();
     } catch (err) {
-      toast.success("Failed to delete billing");
+      toast.error("Failed to delete billing");
     }
   };
 
@@ -293,7 +294,7 @@ const ReceptionistBilling = () => {
                     </button>
                   )}
                   <button
-                    onClick={() => handleDelete(bill.id)}
+                    onClick={() => handleDelete(bill.consultation_id)}
                     className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-md text-xs"
                   >
                     Delete

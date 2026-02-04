@@ -203,7 +203,7 @@ const Doctors = () => {
         {doctors.map((doc) => (
           <div key={doc.id} className="bg-white rounded shadow p-4">
             <h2 className="font-semibold text-lg">
-              {doc.name || doc.user.email}
+             Dr. {doc.name || doc.user.email}
             </h2>
 
             <p className="text-sm text-gray-600">

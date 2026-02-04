@@ -119,6 +119,7 @@ export default function DoctorAvailability() {
     if (!window.confirm("Delete this availability?")) return;
     try {
       await deleteDoctorAvailability(id);
+      toast.success("Availability deleted successfully");
       fetchAll();
     } catch (err) {
       console.error("Delete error:", err);
@@ -307,7 +308,7 @@ return (
           <option value="">Select Doctor</option>
           {doctors.map((doc) => (
             <option key={doc.id} value={doc.id}>
-              {doc.name || d.user?.email}
+              {doc.name || doc.user?.email}
             </option>
           ))}
         </select>

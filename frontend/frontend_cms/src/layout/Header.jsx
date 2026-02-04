@@ -5,7 +5,7 @@ export default function Header() {
         {/* Brand */}
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-md bg-blue-600 text-white flex items-center justify-center font-semibold">
-            C
+            CP
           </div>
           <div>
             <h1 className="text-sm font-semibold text-gray-800">

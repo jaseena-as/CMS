@@ -39,6 +39,15 @@ class User(AbstractBaseUser, PermissionsMixin):
     def __str__(self):
         return f"{self.email} ({self.role})"
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['email'],
+                condition=models.Q(is_active=True),
+                name='unique_active_email'
+            )
+        ]
+
 
 # -------------------- COMMON --------------------
 

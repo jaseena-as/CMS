@@ -45,3 +45,5 @@ class IsAdminOrReceptionistOrDoctor(BasePermission):
             return False
 
         return user.role in ['ADMIN', 'RECEPTIONIST', 'DOCTOR']
+
+

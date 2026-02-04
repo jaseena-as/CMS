@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { registerUser } from "../../services/adminService";
+import { useNavigate } from "react-router-dom";
 
 const RegisterPatient = () => {
   const [formData, setFormData] = useState({
@@ -11,6 +12,8 @@ const RegisterPatient = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const navigate = useNavigate();
+
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -36,6 +39,7 @@ const RegisterPatient = () => {
       });
 
       setSuccess("Patient registered successfully");
+      navigate("/receptionist/patients");
 
       setFormData({
         email: "",

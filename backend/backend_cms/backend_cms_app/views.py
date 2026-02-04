@@ -64,14 +64,16 @@ class RegisterView(APIView):
             doctor_profile = None
             receptionist_profile = None
             patient_profile = None
+            
+            
 
             # Create profile automatically
             if new_user.role == "DOCTOR":
                 doctor_profile = DoctorProfile.objects.create(user=new_user)
             elif new_user.role == "RECEPTIONIST":
-                ReceptionistProfile.objects.create(user=new_user)
+                receptionist_profile = ReceptionistProfile.objects.create(user=new_user)
             elif new_user.role == "PATIENT":
-                PatientProfile.objects.create(user=new_user)
+                patient_profile = PatientProfile.objects.create(user=new_user)
 
             return Response({
                 "success": True,
@@ -79,11 +81,10 @@ class RegisterView(APIView):
                 "role": new_user.role,
                 "email": new_user.email,
                 "user_id": new_user.id,
-                "doctor_id": doctor_profile.id,
-                # "receptionist_id": receptionist_profile.id,
-                # "patient_id":patient_profile.id,
-                
-            }, status=status.HTTP_201_CREATED)
+                "doctor_id": doctor_profile.id if doctor_profile else None,
+                "receptionist_id": receptionist_profile.id if receptionist_profile else None,
+                "patient_id": patient_profile.id if patient_profile else None,
+                }, status=status.HTTP_201_CREATED)
 
         except Exception as e:
             return Response({
@@ -104,7 +105,7 @@ class LoginView(APIView):
 
             user = authenticate(email=email, password=password)
 
-            if not user:
+            if not user or not user.is_active:
                 return Response(
                     {"success": False, "message": "Invalid credentials"},
                     status=status.HTTP_401_UNAUTHORIZED
@@ -467,7 +468,11 @@ class DoctorProfileAPIView(APIView):
         try:
             doctor = DoctorProfile.objects.get(id=id)
             doctor.is_available = False
+            # doctor.delete()
             doctor.save()
+            user = doctor.user
+            user.is_active = False
+            user.save()
             return Response({
                 "success": True,
                 "message": "Doctor Profile deleted successfully",
@@ -569,7 +574,11 @@ class PatientProfileAPIView(APIView):
         try:
             patient = PatientProfile.objects.get(id=id)
             patient.is_active = False
+            # patient.delete()
             patient.save()
+            user = patient.user
+            user.is_active = False
+            user.save()
             return Response({
                 "success": True,
                 "message": "Patient's Profile deleted successfully",
@@ -636,7 +645,11 @@ class ReceptionistProfileAPIView(APIView):
         try:
             receptionist = ReceptionistProfile.objects.get(id=id)
             receptionist.is_active = False
+            # receptionist.delete()
             receptionist.save()
+            user = receptionist.user
+            user.is_active = False
+            user.save()
             return Response({
                 "success": True,
                 "message": "Patient's Profile deleted successfully",
@@ -1461,7 +1474,7 @@ class BillingAPIView(APIView):
             return Response({
                 "success": True,
                 "message": "Billing deleted successfully"
-            }, status=status.HTTP_204_NO_CONTENT)
+            }, status=status.HTTP_200_OK)
         
         except Exception as e:
             return error_response(errors=str(e))
