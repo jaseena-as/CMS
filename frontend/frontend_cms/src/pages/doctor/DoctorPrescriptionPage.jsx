@@ -1,28 +1,3 @@
-// import { useParams } from "react-router-dom";
-// import DoctorPrescriptionForm from "./DoctorPrescriptionForm";
-
-// const DoctorPrescriptionPage = () => {
-//   const { consultationId } = useParams();
-
-//   return (
-//     <div className="p-6 max-w-5xl mx-auto">
-//       <h2 className="text-xl font-semibold mb-4">Prescription</h2>
-
-//       <DoctorPrescriptionForm
-//         consultationId={consultationId}
-//         onSuccess={() => {
-//           // optional: redirect or toast
-//         }}
-//       />
-//     </div>
-//   );
-// };
-
-// export default DoctorPrescriptionPage;
-
-
-
-
 import { useEffect, useState } from "react";
 import { Navigate, useParams } from "react-router-dom";
 import {

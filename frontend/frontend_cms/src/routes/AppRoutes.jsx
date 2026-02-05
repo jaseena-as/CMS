@@ -62,30 +62,10 @@ const router = createBrowserRouter([
       { path: "forgot-password", element: <ForgotPassword /> },
 
       // ADMIN
-      // { path: "admin", element: <AdminLayout />,
-      //   children: [
-      //     { path: "dashboard", element: <AdminDashboard /> },
-      //     { path: "users", element: <AllUsers /> },
-      //     { path: "doctors", element: <Doctors /> },
-      //     { path: "doctors/:id", element: <DoctorDetails />,},
-      //     { path: "receptionists", element: <Receptionists /> },
-      //     { path: "receptionists/:id", element: <ReceptionistsDetails /> },
-      //     { path: "patients", element: <Patients /> },
-      //     { path: "patients/:id", element: <PatientDetails /> },
-      //     { path: "appointments", element: <Appointments /> },
-      //     { path: "billing", element: <Billing /> },
-      //     { path: "medicines", element: <Medicines /> },
-      //     { path: "medicines/:id", element: <MedicineDetails /> },
-      //     { path: "tests", element: <MedicalTests /> },
-      //     { path: "register", element: <Register /> },
-      //     { path: "departments", element: <Departments /> },
-      //   ]
-      // },
-
       {
-  element: <ProtectedRoute allowedRoles={["ADMIN"]} />,
-  children: [
-    {
+      element: <ProtectedRoute allowedRoles={["ADMIN"]} />,
+      children: [
+      {
       path: "admin",
       element: <AdminLayout />,
       children: [
@@ -110,35 +90,11 @@ const router = createBrowserRouter([
 },
 
 
-      // // DOCTOR
-      // {
-      // path: "doctor",
-      // element: <DoctorLayout />,
-      // children: [
-      //   { path: "dashboard", element: <DoctorDashboard /> },
-      //   { path: "profile", element: <MyProfile /> },
-
-      //   // Appointments
-      //   { path: "appointments", element: <DoctorAppointments /> },
-      //   { path: "appointments/:appointmentId/consultation", element: <ConsultationPage />,},
-
-      //   // Consultations list (already consulted)
-      //   { path: "consultations", element: <DoctorConsultations /> },
-
-      //   // Prescription
-      //   { path: "consultations/:consultationId/prescription", element: <DoctorPrescription />,},
-
-      //   // Billing
-      //   { path: "billing/:consultationId", element: <DoctorBilling />,},
-
-      //   { path: "consultation/:consultationId", element: <ConsultationDetails />,},
-      //   ],
-      // },
-
+      // DOCTOR
       {
-  element: <ProtectedRoute allowedRoles={["DOCTOR"]} />,
-  children: [
-    {
+      element: <ProtectedRoute allowedRoles={["DOCTOR"]} />,
+      children: [
+      {
       path: "doctor",
       element: <DoctorLayout />,
       children: [
@@ -155,24 +111,11 @@ const router = createBrowserRouter([
       }
       ],
     },
-  
-
-
-
-      
-      // { path: "patient", element: <PatientLayout />,
-      //   children: [
-      //     { path: "dashboard", element: <PatientDashboard /> },
-      //     { path: "profile", element: <MyProfile /> },
-      //     { path: "prescriptions", element: <PatientPrescription /> },
-      //     { path: "appointments", element: <PatientAppointments /> },
-      //   ]
-      // },
-
-
-      {
-  element: <ProtectedRoute allowedRoles={["PATIENT"]} />,
-  children: [
+    
+    
+    {
+    element: <ProtectedRoute allowedRoles={["PATIENT"]} />,
+    children: [
     {
       path: "patient",
       element: <PatientLayout />,
@@ -185,12 +128,11 @@ const router = createBrowserRouter([
     },
   ],
 },
+ 
 
-
-      // 
-      {
-  element: <ProtectedRoute allowedRoles={["RECEPTIONIST"]} />,
-  children: [
+    {
+    element: <ProtectedRoute allowedRoles={["RECEPTIONIST"]} />,
+    children: [
     {
       path: "receptionist",
       element: <ReceptionistLayout />,

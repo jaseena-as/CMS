@@ -105,7 +105,7 @@ export default function Login() {
             />
           </div>
 
-          <div className="flex justify-end">
+          <div className="flex justify-center">
           <button
             type="button"
             onClick={() => navigate("/forgot-password")}

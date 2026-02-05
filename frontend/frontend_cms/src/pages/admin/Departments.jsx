@@ -110,26 +110,6 @@ const Department = () => {
   return (
     <div className="p-6 space-y-6">
       <h1 className="text-2xl font-semibold">Departments</h1>
-      {/* ================= SEARCH ================= */}
-      {/* <div className="max-w-md">
-        <div className="relative">
-          <input
-            type="text"
-            placeholder="Search departments..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
-          />
-
-          <span className="absolute left-3 top-2.5 text-gray-400">
-            🔍
-          </span>
-        </div>
-
-        {searching && (
-          <p className="text-sm text-gray-500 mt-1">Searching…</p>
-        )}
-      </div> */}
       
       {/* ================= SEARCH ================= */}
       <div className="flex items-center justify-between">
