@@ -10,3 +10,56 @@ _pycache_/
 # Ignore system stuff
 .DS_Store
 *.log
+
+# Python virtual environments
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Django database
+*.sqlite3
+
+# Environment variables
+.env
+.env.*
+
+# Node.js
+node_modules/
+dist/
+
+# System files
+.DS_Store
+
+# Logs
+*.log
+
+# Python virtual environments
+venv/
+venv_old/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Django database
+*.sqlite3
+
+# Environment variables
+.env
+.env.*
+
+# Node.js
+node_modules/
+dist/
+
+# System files
+.DS_Store
+
+# Logs
+*.log

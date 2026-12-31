@@ -1,0 +1,25 @@
+# Python virtual environments
+backend/venv/
+backend/venv_old/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Django database
+*.sqlite3
+
+# Environment variables
+.env
+.env.*
+
+# Node.js
+node_modules/
+dist/
+
+# System files
+.DS_Store
+
+# Logs
+*.log
