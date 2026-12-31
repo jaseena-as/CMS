@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Navigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import {
   getPrescription,
   savePrescription,
@@ -14,6 +14,7 @@ const DoctorPrescriptionPage = () => {
   const [prescription, setPrescription] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isEdit, setIsEdit] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetchPrescription();
@@ -35,7 +36,7 @@ const DoctorPrescriptionPage = () => {
       if (prescription) {
         await updatePrescription(consultationId, data);
         toast.success("Prescription updated");
-         navigate('/doctor/consultations/',{ replace: true});
+        navigate('/doctor/consultations/',{ replace: true});
       } else {
         await savePrescription(consultationId, data);
         toast.success("Prescription created");

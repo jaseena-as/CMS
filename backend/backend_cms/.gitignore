@@ -5,6 +5,7 @@ venv/
 # Ignore DB files
 *.sqlite3
 _pycache_/
+.env*
 
 # Ignore system stuff
 .DS_Store

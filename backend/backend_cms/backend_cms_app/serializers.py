@@ -480,30 +480,3 @@ class BillingReadSerializer(serializers.ModelSerializer):
 
 
 
-# class ConsultationSerializer(serializers.ModelSerializer):
-#     patient = serializers.SerializerMethodField()
-#     doctor = serializers.SerializerMethodField()
-
-#     class Meta:
-#         model = Consultation
-#         fields = [
-#             "id",
-#             "patient",
-#             "doctor",
-#             "created_at",
-#             "status",
-#             "is_active",
-#         ]
-#         resd_only_fields = ["appointment",]
-
-#     def get_patient(self, obj):
-#         patient = obj.appointment.patient
-#         return PatientBasicSerializer(patient).data
-
-#     def get_doctor(self, obj):
-#         doctor = obj.appointment.doctor
-#         return {
-#             "id": doctor.id,
-#             "name": doctor.name,
-#             "department": doctor.department.name if doctor.department else None
-#         }

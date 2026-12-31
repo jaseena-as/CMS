@@ -1,7 +1,9 @@
 import axios from "axios";
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api";
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
+  baseURL: API_BASE_URL,
 });
 
 // Request interceptor: attach access token
@@ -29,7 +31,7 @@ api.interceptors.response.use(
         try {
           // Call your backend refresh endpoint
           const response = await axios.post(
-            `${import.meta.env.VITE_API_BASE_URL}/auth/refresh/`,
+            `${API_BASE_URL}/auth/refresh/`,
             { refresh }
           );
 
